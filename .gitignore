@@ -1,0 +1,64 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+
+# Gradle files
+.gradle/
+build/
+*/build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log Files
+*.log
+
+# Android Studio captures folder
+captures/
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+# If you want to commit your project settings, comment out '.idea/' and uncomment the lines below:
+#.idea/workspace.xml
+#.idea/tasks.xml
+#.idea/gradle.xml
+#.idea/assetWizardSettings.xml
+#.idea/dictionaries
+#.idea/libraries
+#.idea/caches
+#.idea/modules.xml
+
+# Keystore files (Uncomment if you want to exclude signing keys from Git)
+#*.jks
+#*.keystore
+
+# Google Services (Uncomment if you want to keep this out of version control for security)
+#google-services.json
+
+# Native Build folders
+.externalNativeBuild/
+.cxx/
+obj/
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
