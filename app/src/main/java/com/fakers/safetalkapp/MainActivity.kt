@@ -7,41 +7,39 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fakers.safetalkapp.ui.theme.SafeTalkAppTheme
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
+import com.fakers.safetalkapp.navigation.SafeTalkNavHost
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SafeTalkAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "SafeTalk from Android",
-                        modifier = Modifier.padding(paddingValues = innerPadding)
-                    )
-                }
-            }
+            SafeTalkAppTheme { SafeTalkApp() }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun SafeTalkApp() {
+    val navController = rememberNavController()
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        SafeTalkNavHost(
+            navController = navController,
+            modifier = Modifier.padding(paddingValues = innerPadding)
+        )
+    }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
-fun GreetingPreview() {
+fun SafeTalkAppPreview() {
     SafeTalkAppTheme {
-        Greeting(name = "SafeTalk from Android")
+        SafeTalkApp()
     }
 }
