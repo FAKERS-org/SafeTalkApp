@@ -10,10 +10,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.navigation.SafeTalkNavHost
+import com.fakers.safetalkapp.navigation.AppNavHost
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +28,7 @@ class MainActivity : ComponentActivity() {
 fun SafeTalkApp() {
     val navController = rememberNavController()
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        SafeTalkNavHost(
+        AppNavHost(
             navController = navController,
             modifier = Modifier.padding(paddingValues = innerPadding)
         )

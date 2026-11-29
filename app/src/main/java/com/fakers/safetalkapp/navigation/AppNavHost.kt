@@ -1,0 +1,64 @@
+package com.fakers.safetalkapp.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.fakers.safetalkapp.feature.auth.signin.SignInScreen
+import com.fakers.safetalkapp.feature.auth.signup.SignUpScreen
+import com.fakers.safetalkapp.feature.auth.welcome.WelcomeScreen
+import com.fakers.safetalkapp.feature.home.HomeScreen
+
+@Composable
+fun AppNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier
+) {
+    NavHost(
+        navController = navController,
+        startDestination = AppRoute.Welcome,
+        modifier = modifier
+    ) {
+        composable<AppRoute.Welcome> {
+            WelcomeScreen(
+                onGetStartedClick = {
+                    navController.navigate(route = AppRoute.SignUp)
+                },
+                onSignInClick = {
+                    navController.navigate(route = AppRoute.SignIn)
+                }
+            )
+        }
+
+        composable<AppRoute.SignIn> {
+            SignInScreen(
+                onSignInSuccess = {
+                    navController.navigate(route = AppRoute.Home) {
+                        popUpTo<AppRoute.Welcome> { inclusive = true }
+                    }
+                },
+                onSignUpClick = {
+                    navController.navigate(route = AppRoute.SignUp)
+                }
+            )
+        }
+
+        composable<AppRoute.SignUp> {
+            SignUpScreen(
+                onSignUpSuccess = {
+                    navController.navigate(route = AppRoute.Home) {
+                        popUpTo<AppRoute.Welcome> { inclusive = true }
+                    }
+                },
+                onSignInClick = {
+                    navController.navigate(route = AppRoute.SignIn)
+                }
+            )
+        }
+
+        composable<AppRoute.Home> {
+            HomeScreen()
+        }
+    }
+}
