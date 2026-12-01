@@ -52,6 +52,7 @@ fun Modifier.safeTalkAuthBackground(): Modifier = this
             ),
         )
 
+
         // Orange
         drawRect(
             brush = Brush.radialGradient(
@@ -64,6 +65,7 @@ fun Modifier.safeTalkAuthBackground(): Modifier = this
             ),
         )
     }
+    .padding(horizontal = 10.dp, vertical = 80.dp)
 
 /**
  * 2. Reusable Auth Screen Scaffold

@@ -42,8 +42,7 @@ fun WelcomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .safeTalkAuthBackground()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .safeTalkAuthBackground(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {

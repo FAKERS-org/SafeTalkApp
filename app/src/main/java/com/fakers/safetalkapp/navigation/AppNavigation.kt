@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.fakers.safetalkapp.feature.auth.login.SignInScreen
+import com.fakers.safetalkapp.feature.auth.login.LoginScreen
 import com.fakers.safetalkapp.feature.auth.signup.SignUpScreen
 import com.fakers.safetalkapp.feature.auth.welcome.WelcomeScreen
 import com.fakers.safetalkapp.feature.home.HomeScreen
@@ -35,13 +35,13 @@ fun AppNavigation(
         }
 
         composable<AppRoute.SignIn> {
-            SignInScreen(
-                onSignInSuccess = {
+            LoginScreen(
+                onLoginClick = {
                     navController.navigate(route = AppRoute.Home) {
                         popUpTo<AppRoute.Welcome> { inclusive = true }
                     }
                 },
-                onSignUpClick = {
+                onCreateAccountClick = {
                     navController.navigate(route = AppRoute.SignUp)
                 }
             )
