@@ -26,3 +26,7 @@ val GentlePurple10 = Color(0xFFF7F3FB)
 
 val ZenYellow40 = Color(0xFFFBE48B)
 val ZenYellow10 = Color(0xFFFFFDF5)
+
+// Welcome Screen Accents
+val WelcomeColorFirst = Color(0xFFF1AA29)
+val WelcomeColorSecond = Color(0xFF64EF69)
