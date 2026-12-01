@@ -28,41 +28,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.R
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown10
 import com.fakers.safetalkapp.core.ui.theme.MindfulBrown100
 import com.fakers.safetalkapp.core.ui.theme.MindfulBrown80
-import com.fakers.safetalkapp.core.ui.theme.SerenityGreen10
 import com.fakers.safetalkapp.core.ui.theme.WelcomeColorFirst
 import com.fakers.safetalkapp.core.ui.theme.WelcomeColorSecond
-import com.fakers.safetalkapp.core.ui.theme.ZenYellow10
 
 /**
  * 1. Reusable Background Modifier
  * Attach this to any screen's root layout to apply the SafeTalk gradient glow.
  */
 fun Modifier.safeTalkAuthBackground(): Modifier = this
-    .background(
-        brush = Brush.verticalGradient(
-            colors = listOf(
-                SerenityGreen10,
-                MindfulBrown10,
-                ZenYellow10,
-            ),
-        ),
-    )
+    .background(Color.White)
     .drawBehind {
-        // Soft sage green radial glow
+        // Green
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
                     WelcomeColorSecond.copy(alpha = 0.9f),
                     Color.Transparent,
                 ),
-                center = Offset(x = size.width * 0.25f, y = size.height * 0.45f),
-                radius = size.width * 1.2f,
+                center = Offset(x = size.width * 0.2f, y = size.height * 0.5f),
+                radius = size.width * 1.0f,
             ),
         )
-        // Warm golden-yellow radial glow
+
+        // Orange
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -76,7 +66,7 @@ fun Modifier.safeTalkAuthBackground(): Modifier = this
     }
 
 /**
- * 2. Reusable Auth Screen Scaffold (Slot API)
+ * 2. Reusable Auth Screen Scaffold
  * Provides the shared background, top logo, title, subtitle, and keyboard-safe scrolling.
  */
 @Composable
@@ -88,7 +78,7 @@ fun AuthScreenContainer(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scrollModifier = if (scrollable) {
-        Modifier.verticalScroll(rememberScrollState())
+        Modifier.verticalScroll(state = rememberScrollState())
     } else {
         Modifier
     }
@@ -99,7 +89,7 @@ fun AuthScreenContainer(
             .safeTalkAuthBackground()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .imePadding() // Prevents the keyboard from covering password inputs
+            .imePadding()
             .then(other = scrollModifier)
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -137,7 +127,7 @@ fun AuthScreenContainer(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Unique Screen Content Slot (cards, text fields, mood selector, etc.)
+        // Unique Screen Content Slot
         content()
     }
 }

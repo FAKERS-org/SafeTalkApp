@@ -31,13 +31,13 @@ fun SignUpScreen(
     onSignInClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf(value = "") }
+    var password by remember { mutableStateOf(value = "") }
+    var confirmPassword by remember { mutableStateOf(value = "") }
 
     AuthScreenContainer(
         title = "Sign Up For Free",
-        subtitle = "Join our safe space community today 🌱",
+        subtitle = "Join our safe space community today",
         modifier = modifier,
     ) {
         OutlinedTextField(
@@ -46,7 +46,7 @@ fun SignUpScreen(
             label = { Text("Email Address") },
             placeholder = { Text("Enter your email...") },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(size = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -57,7 +57,7 @@ fun SignUpScreen(
             label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(size = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -68,7 +68,7 @@ fun SignUpScreen(
             label = { Text("Password Confirmation") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(size = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -78,7 +78,7 @@ fun SignUpScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(size = 26.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MindfulBrown100),
         ) {
             Text("Sign Up  →", fontSize = 16.sp, fontWeight = FontWeight.Bold)

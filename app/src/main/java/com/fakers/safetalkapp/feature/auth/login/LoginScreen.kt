@@ -31,12 +31,12 @@ fun SignInScreen(
     onSignUpClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf(value = "") }
+    var password by remember { mutableStateOf(value = "") }
 
     AuthScreenContainer(
         title = "Sign In To SafeTalk",
-        subtitle = "Welcome back, please enter your details 🌱",
+        subtitle = "Welcome back, please enter your details",
         modifier = modifier,
     ) {
         OutlinedTextField(
@@ -45,7 +45,7 @@ fun SignInScreen(
             label = { Text("Email Address") },
             placeholder = { Text("User@gmail.com") },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(size = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -56,7 +56,7 @@ fun SignInScreen(
             label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(size = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(28.dp))
@@ -66,7 +66,7 @@ fun SignInScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(size = 26.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MindfulBrown100),
         ) {
             Text("Sign In  →", fontSize = 16.sp, fontWeight = FontWeight.Bold)
