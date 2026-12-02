@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,49 +29,45 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.R
+import com.fakers.safetalkapp.core.ui.theme.MindfulBrown10
 import com.fakers.safetalkapp.core.ui.theme.MindfulBrown100
 import com.fakers.safetalkapp.core.ui.theme.MindfulBrown80
 import com.fakers.safetalkapp.core.ui.theme.WelcomeColorFirst
 import com.fakers.safetalkapp.core.ui.theme.WelcomeColorSecond
 
-/**
- * 1. Reusable Background Modifier
- * Attach this to any screen's root layout to apply the SafeTalk gradient glow.
- */
+// 1. Reusable Background Modifier
+@Composable
 fun Modifier.safeTalkAuthBackground(): Modifier = this
-    .background(Color.White)
-    .drawBehind {
-        // Green
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    WelcomeColorSecond.copy(alpha = 0.9f),
-                    Color.Transparent,
-                ),
-                center = Offset(x = size.width * 0.2f, y = size.height * 0.5f),
-                radius = size.width * 1.0f,
-            ),
-        )
-
-
-        // Orange
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    WelcomeColorFirst.copy(alpha = 0.9f),
-                    Color.Transparent,
-                ),
-                center = Offset(x = size.width * 0.9f, y = size.height * 0.9f),
-                radius = size.width * 1.0f,
-            ),
-        )
-    }
+    .background(color = MaterialTheme.colorScheme.background)
+//    .drawBehind {
+//        // Green
+//        drawRect(
+//            brush = Brush.radialGradient(
+//                colors = listOf(
+//                    WelcomeColorSecond.copy(alpha = 0.9f),
+//                    Color.Transparent,
+//                ),
+//                center = Offset(x = size.width * 0.2f, y = size.height * 0.5f),
+//                radius = size.width * 1.0f,
+//            ),
+//        )
+//
+//
+//        // Orange
+//        drawRect(
+//            brush = Brush.radialGradient(
+//                colors = listOf(
+//                    WelcomeColorFirst.copy(alpha = 0.9f),
+//                    Color.Transparent,
+//                ),
+//                center = Offset(x = size.width * 0.9f, y = size.height * 0.9f),
+//                radius = size.width * 1.0f,
+//            ),
+//        )
+//    }
     .padding(horizontal = 10.dp, vertical = 80.dp)
 
-/**
- * 2. Reusable Auth Screen Scaffold
- * Provides the shared background, top logo, title, subtitle, and keyboard-safe scrolling.
- */
+// 2. Reusable Auth Screen Scaffold
 @Composable
 fun AuthScreenContainer(
     title: String,
@@ -107,23 +104,23 @@ fun AuthScreenContainer(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Shared Title Style
+        // Shared Title Style (uses onBackground -> MindfulBrown100)
         Text(
             text = title,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
-            color = MindfulBrown100,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Shared Subtitle Style
+        // Shared Subtitle Style (uses onSurfaceVariant -> MindfulBrown80)
         Text(
             text = subtitle,
             fontSize = 15.sp,
             fontWeight = FontWeight.Normal,
-            color = MindfulBrown80,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 

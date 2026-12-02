@@ -1,6 +1,7 @@
 package com.fakers.safetalkapp.feature.auth.welcome
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,9 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +33,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.R
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown100
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown80
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 import com.fakers.safetalkapp.feature.auth.components.safeTalkAuthBackground
 
@@ -64,7 +67,7 @@ fun WelcomeScreen(
                 text = "Welcome to SafeTalk",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = MindfulBrown100,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
 
@@ -74,7 +77,7 @@ fun WelcomeScreen(
                 text = "A safe space to talk",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Normal,
-                color = MindfulBrown80,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
@@ -87,8 +90,20 @@ fun WelcomeScreen(
                 .padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
+            // White circle behind the mascot
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.85f)
+                    .aspectRatio(1.0f)
+                    .background(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = CircleShape,
+                    ),
+            )
+
+            // Mascot and surrounding floating icons
             Image(
-                painter = painterResource(id = R.drawable.img_welcome_mascot),
+                painter = painterResource(id = R.drawable.ic_safetalk_mascot_group),
                 contentDescription = "SafeTalk mascot surrounded by community icons",
                 modifier = Modifier
                     .fillMaxWidth(fraction = 0.92f)
@@ -107,14 +122,17 @@ fun WelcomeScreen(
                     .fillMaxWidth(fraction = 0.75f)
                     .height(54.dp),
                 shape = RoundedCornerShape(size = 28.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MindfulBrown100,
-                ),
             ) {
                 Text(
                     text = "Get Started",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
             }
 
@@ -128,13 +146,13 @@ fun WelcomeScreen(
                     text = "Already have an account? ",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
-                    color = MindfulBrown80,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = "Log In",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.clickable { onSignInClick() },
                 )
             }
