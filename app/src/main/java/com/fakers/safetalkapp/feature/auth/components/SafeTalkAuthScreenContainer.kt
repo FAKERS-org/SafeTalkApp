@@ -19,62 +19,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.R
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown10
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown100
-import com.fakers.safetalkapp.core.ui.theme.MindfulBrown80
-import com.fakers.safetalkapp.core.ui.theme.WelcomeColorFirst
-import com.fakers.safetalkapp.core.ui.theme.WelcomeColorSecond
 
-// 1. Reusable Background Modifier
+// Reusable Background Modifier
 @Composable
 fun Modifier.safeTalkAuthBackground(): Modifier = this
     .background(color = MaterialTheme.colorScheme.background)
-//    .drawBehind {
-//        // Green
-//        drawRect(
-//            brush = Brush.radialGradient(
-//                colors = listOf(
-//                    WelcomeColorSecond.copy(alpha = 0.9f),
-//                    Color.Transparent,
-//                ),
-//                center = Offset(x = size.width * 0.2f, y = size.height * 0.5f),
-//                radius = size.width * 1.0f,
-//            ),
-//        )
-//
-//
-//        // Orange
-//        drawRect(
-//            brush = Brush.radialGradient(
-//                colors = listOf(
-//                    WelcomeColorFirst.copy(alpha = 0.9f),
-//                    Color.Transparent,
-//                ),
-//                center = Offset(x = size.width * 0.9f, y = size.height * 0.9f),
-//                radius = size.width * 1.0f,
-//            ),
-//        )
-//    }
     .padding(horizontal = 10.dp, vertical = 80.dp)
 
-// 2. Reusable Auth Screen Scaffold
+// Reusable Auth Screen Scaffold
 @Composable
-fun AuthScreenContainer(
+fun SafeTalkAuthScreenContainer(
     title: String,
-    subtitle: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     scrollable: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollModifier = if (scrollable) {
         Modifier.verticalScroll(state = rememberScrollState())
@@ -91,7 +56,7 @@ fun AuthScreenContainer(
             .imePadding()
             .then(other = scrollModifier)
             .padding(horizontal = 24.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -99,34 +64,35 @@ fun AuthScreenContainer(
         Image(
             painter = painterResource(id = R.drawable.ic_safetalk_logo_v1),
             contentDescription = "SafeTalk Logo",
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(64.dp),
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Shared Title Style (uses onBackground -> MindfulBrown100)
+        // Shared Title Style
         Text(
             text = title,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        // Optional Subtitle
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
 
-        // Shared Subtitle Style (uses onSurfaceVariant -> MindfulBrown80)
-        Text(
-            text = subtitle,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+            Text(
+                text = subtitle,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        // Unique Screen Content Slot
         content()
     }
 }

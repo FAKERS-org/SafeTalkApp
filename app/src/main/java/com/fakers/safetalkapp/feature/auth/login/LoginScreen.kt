@@ -51,7 +51,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.feature.auth.components.AuthScreenContainer
+import com.fakers.safetalkapp.feature.auth.components.SafeTalkAuthScreenContainer
 
 @Composable
 fun LoginScreen(
@@ -65,7 +65,7 @@ fun LoginScreen(
     var password by remember { mutableStateOf(value = "") }
     var passwordVisible by remember { mutableStateOf(value = false) }
 
-    AuthScreenContainer(
+    SafeTalkAuthScreenContainer(
         title = "Welcome back.",
         subtitle = "Log in to your safe space."
     ) {
