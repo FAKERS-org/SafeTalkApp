@@ -72,7 +72,7 @@ fun SignUpScreen(
     var alertMessage by remember { mutableStateOf<String?>(value = null) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // 1. Main Form (Even spacing, zero dead gaps)
+        // Main Form (Even spacing, zero dead gaps)
         SafeTalkAuthScreenContainer(
             title = "Sign Up For Free",
         ) {
@@ -225,7 +225,7 @@ fun SignUpScreen(
             }
         }
 
-        // 2. Floating Orange Warning Pill (overlays top without pushing any form views)
+        // Floating Orange Warning Pill (overlays top without pushing any form views)
         AnimatedVisibility(
             visible = alertMessage != null,
             enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
