@@ -1,6 +1,5 @@
 package com.fakers.safetalkapp.feature.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,13 +35,17 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,19 +57,30 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 import com.fakers.safetalkapp.feature.components.SafeTalkBottomNavBar
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
-    userName: String = "Somnang",
-    dateText: String = "Tue, 25 Jan 2025",
+    userName: String = "Tina",
+    dateText: String = "Fri, 18 Jan 2026",
     unreadNotificationsCount: Int = 8,
     onNotificationClick: () -> Unit = {},
     onDashboardFeatureClick: (String) -> Unit = {},
@@ -78,6 +91,41 @@ fun HomeScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedNavTab by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val maxCollapsePx = with(density) { 105.dp.toPx() }
+    var collapseOffsetPx by remember { mutableFloatStateOf(0f) }
+
+    val collapseProgress by remember {
+        derivedStateOf { (collapseOffsetPx / maxCollapsePx).coerceIn(0f, 1f) }
+    }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                if (delta < 0f && collapseOffsetPx < maxCollapsePx) {
+                    val previous = collapseOffsetPx
+                    collapseOffsetPx = (collapseOffsetPx - delta).coerceIn(0f, maxCollapsePx)
+                    return Offset(0f, -(collapseOffsetPx - previous))
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                val delta = available.y
+                if (delta > 0f && collapseOffsetPx > 0f) {
+                    val previous = collapseOffsetPx
+                    collapseOffsetPx = (collapseOffsetPx - delta).coerceIn(0f, maxCollapsePx)
+                    return Offset(0f, -(collapseOffsetPx - previous))
+                }
+                return Offset.Zero
+            }
+        }
+    }
 
     val semanticColors = SafeTalkAppTheme.semanticColors
 
@@ -131,8 +179,22 @@ fun HomeScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background, // Warm cream canvas
+        topBar = {
+            // 1. Sticky Collapsing White Curved Top Header Card
+            HomeTopHeader(
+                userName = userName,
+                dateText = dateText,
+                unreadCount = unreadNotificationsCount,
+                searchQuery = searchQuery,
+                onSearchQueryChange = { searchQuery = it },
+                onNotificationClick = onNotificationClick,
+                collapseProgress = collapseProgress,
+            )
+        },
         bottomBar = {
             SafeTalkBottomNavBar(
                 selectedTabIndex = selectedNavTab,
@@ -145,18 +207,11 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp),
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + 12.dp,
+                ),
         ) {
-            // 1. White Curved Top Header Card
-            HomeTopHeader(
-                userName = userName,
-                dateText = dateText,
-                unreadCount = unreadNotificationsCount,
-                searchQuery = searchQuery,
-                onSearchQueryChange = { searchQuery = it },
-                onNotificationClick = onNotificationClick,
-            )
-
             Spacer(modifier = Modifier.height(22.dp))
 
             // 2. "Mindful Dashboard" Section
@@ -241,165 +296,241 @@ private fun HomeTopHeader(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onNotificationClick: () -> Unit,
+    collapseProgress: Float = 0f,
 ) {
+    val progress = collapseProgress.coerceIn(0f, 1f)
+    val contentAlpha = (1f - progress * 1.4f).coerceIn(0f, 1f)
+
+    // Smoothly interpolate sizes and corners between expanded and pinned states
+    val avatarSize = lerp(56.dp, 38.dp, progress)
+    val greetingFontSize = lerp(26f, 18f, progress).sp
+    val avatarFontSize = lerp(22f, 15f, progress).sp
+    val cornerRadius = lerp(32.dp, 22.dp, progress)
+    val verticalPadding = lerp(16.dp, 10.dp, progress)
+
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp),
-        shadowElevation = 2.dp,
+        shape = RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius),
+        shadowElevation = lerp(2.dp, 6.dp, progress),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = verticalPadding),
         ) {
-            // Top Row
+            // Top Pinned Row: Date (when expanded) -> Compact Avatar + Name (when scrolled) + Notification Bell
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.CalendarToday,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = dateText,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                // Circular Bell Button
                 Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .border(
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
-                            ),
-                            shape = CircleShape,
-                        )
-                        .clip(CircleShape)
-                        .clickable { onNotificationClick() },
-                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Notifications,
-                        contentDescription = "Notifications",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    if (unreadCount > 0) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = (-8).dp, y = 8.dp)
-                                .size(15.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    shape = CircleShape,
-                                ),
-                            contentAlignment = Alignment.Center,
+                    // Date Row (fades out on scroll)
+                    if (progress < 0.7f) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.graphicsLayer { alpha = contentAlpha },
                         ) {
+                            Icon(
+                                imageVector = Icons.Outlined.CalendarToday,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = unreadCount.toString(),
-                                fontSize = 9.sp,
+                                text = dateText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    // Sticky Compact Profile Avatar + Name (fades in next to Notification Bell on scroll)
+                    if (progress > 0.3f) {
+                        val pinnedAlpha = ((progress - 0.3f) / 0.7f).coerceIn(0f, 1f)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.graphicsLayer { alpha = pinnedAlpha },
+                        ) {
+                            AvatarCircle(
+                                userName = userName,
+                                size = avatarSize,
+                                fontSize = avatarFontSize,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Hi, $userName!",
+                                fontSize = greetingFontSize,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onTertiary,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
                 }
+
+                // Circular Bell Button + Unread Badge (Always visible)
+                NotificationBellButton(
+                    unreadCount = unreadCount,
+                    onClick = onNotificationClick,
+                )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Middle Row
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // TODO: Replace with Image(painter = painterResource(R.drawable.your_avatar), ...)
-                Box(
+            // Collapsible Middle & Bottom Section
+            if (progress < 1f) {
+                Column(
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(SafeTalkAppTheme.semanticColors.green.container)
-                        .border(
-                            width = 1.5.dp,
-                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
-                            shape = CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = userName.take(1).uppercase(),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Text(
-                    text = "Hi, $userName!",
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Bottom Row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.background,
-                        shape = CircleShape,
-                    )
-                    .padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BasicTextField(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
-                    decorationBox = { innerTextField ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (searchQuery.isEmpty()) {
-                                Text(
-                                    text = "Search anything...",
-                                    fontSize = 14.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                )
+                        .fillMaxWidth()
+                        .graphicsLayer { alpha = contentAlpha }
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val collapsedHeight = (placeable.height * (1f - progress)).roundToInt()
+                            layout(placeable.width, collapsedHeight) {
+                                placeable.placeRelative(0, 0)
                             }
-                            innerTextField()
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                )
+                        },
+                ) {
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = "Search",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp),
-                )
+                    // Middle Row
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AvatarCircle(
+                            userName = userName,
+                            size = 56.dp,
+                            fontSize = 22.sp,
+                        )
+
+                        Spacer(modifier = Modifier.width(14.dp))
+
+                        Text(
+                            text = "Hi, $userName!",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    // Search Bar
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.background,
+                                shape = CircleShape,
+                            )
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicTextField(
+                            value = searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            singleLine = true,
+                            textStyle = TextStyle(
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
+                            decorationBox = { innerTextField ->
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (searchQuery.isEmpty()) {
+                                        Text(
+                                            text = "Search anything...",
+                                            fontSize = 14.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                        )
+                                    }
+                                    innerTextField()
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = "Search",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun AvatarCircle(
+    userName: String,
+    size: Dp,
+    fontSize: TextUnit,
+) {
+    // TODO: Replace with Image(painter = painterResource(R.drawable.your_avatar), ...)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(SafeTalkAppTheme.semanticColors.green.container)
+            .border(
+                width = 1.5.dp,
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = userName.take(1).uppercase(),
+            fontSize = fontSize,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun NotificationBellButton(
+    unreadCount: Int,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        BadgedBox(
+            badge = {
+                if (unreadCount > 0) {
+                    Badge {
+                        Text(
+                            text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                        )
+                    }
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Notifications,
+                contentDescription = "Notifications",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
