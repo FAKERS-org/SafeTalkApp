@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="journal_emotions">
+        <item>@drawable/ic_emotion_despair</item>
+        <item>@drawable/ic_emotion_sad</item>
+        <item>@drawable/ic_emotion_fun</item>
+        <item>@drawable/ic_emotion_happy</item>
+    </array>
+
+    <string-array name="journal_emotion_labels">
+        <item>Very Sad</item>
+        <item>Sad</item>
+        <item>Neutral</item>
+        <item>Happy</item>
+    </string-array>
+
+    <array name="journal_emotion_colors">
+        <item>@color/purple_main</item>
+        <item>@color/orange_main</item>
+        <item>@color/yellow_main</item>
+        <item>@color/green_main</item>
+    </array>
+</resources>
