@@ -75,6 +75,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 import com.fakers.safetalkapp.feature.components.SafeTalkBottomNavBar
+import com.fakers.safetalkapp.feature.home.components.DashboardFeatureCard
+import com.fakers.safetalkapp.feature.home.components.HomeArticleCard
+import com.fakers.safetalkapp.feature.home.components.HomeTopHeader
 import kotlin.math.roundToInt
 
 @Composable
@@ -129,7 +132,7 @@ fun HomeScreen(
 
     val semanticColors = SafeTalkAppTheme.semanticColors
 
-    // 4 Mindful Dashboard items powered by SafeTalkAppTheme.semanticColors
+    // Mindful Dashboard
     val dashboardFeatures = remember(semanticColors) {
         listOf(
             DashboardFeatureItem(
@@ -182,9 +185,9 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background, // Warm cream canvas
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            // 1. Sticky Collapsing White Curved Top Header Card
+            // Sticky Collapsing White Curved Top Header Card
             HomeTopHeader(
                 userName = userName,
                 dateText = dateText,
@@ -214,7 +217,7 @@ fun HomeScreen(
         ) {
             Spacer(modifier = Modifier.height(22.dp))
 
-            // 2. "Mindful Dashboard" Section
+            // Mindful Dashboard Section
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -248,7 +251,7 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // 3. "Mindful Articles" Section
+            // Mindful Articles Section
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -278,7 +281,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 items(sampleArticles, key = { it.id }) { article ->
-                    MindfulArticleCard(
+                    HomeArticleCard(
                         article = article,
                         onClick = { onArticleClick(article.id) },
                     )
@@ -288,424 +291,10 @@ fun HomeScreen(
     }
 }
 
-@Composable
-private fun HomeTopHeader(
-    userName: String,
-    dateText: String,
-    unreadCount: Int,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    onNotificationClick: () -> Unit,
-    collapseProgress: Float = 0f,
-) {
-    val progress = collapseProgress.coerceIn(0f, 1f)
-    val contentAlpha = (1f - progress * 1.4f).coerceIn(0f, 1f)
-
-    // Smoothly interpolate sizes and corners between expanded and pinned states
-    val avatarSize = lerp(56.dp, 38.dp, progress)
-    val greetingFontSize = lerp(26f, 18f, progress).sp
-    val avatarFontSize = lerp(22f, 15f, progress).sp
-    val cornerRadius = lerp(32.dp, 22.dp, progress)
-    val verticalPadding = lerp(16.dp, 10.dp, progress)
-
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius),
-        shadowElevation = lerp(2.dp, 6.dp, progress),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = verticalPadding),
-        ) {
-            // Top Pinned Row: Date (when expanded) -> Compact Avatar + Name (when scrolled) + Notification Bell
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    // Date Row (fades out on scroll)
-                    if (progress < 0.7f) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.graphicsLayer { alpha = contentAlpha },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CalendarToday,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = dateText,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    // Sticky Compact Profile Avatar + Name (fades in next to Notification Bell on scroll)
-                    if (progress > 0.3f) {
-                        val pinnedAlpha = ((progress - 0.3f) / 0.7f).coerceIn(0f, 1f)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.graphicsLayer { alpha = pinnedAlpha },
-                        ) {
-                            AvatarCircle(
-                                userName = userName,
-                                size = avatarSize,
-                                fontSize = avatarFontSize,
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "Hi, $userName!",
-                                fontSize = greetingFontSize,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-
-                // Circular Bell Button + Unread Badge (Always visible)
-                NotificationBellButton(
-                    unreadCount = unreadCount,
-                    onClick = onNotificationClick,
-                )
-            }
-
-            // Collapsible Middle & Bottom Section
-            if (progress < 1f) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer { alpha = contentAlpha }
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            val collapsedHeight = (placeable.height * (1f - progress)).roundToInt()
-                            layout(placeable.width, collapsedHeight) {
-                                placeable.placeRelative(0, 0)
-                            }
-                        },
-                ) {
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Middle Row
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AvatarCircle(
-                            userName = userName,
-                            size = 56.dp,
-                            fontSize = 22.sp,
-                        )
-
-                        Spacer(modifier = Modifier.width(14.dp))
-
-                        Text(
-                            text = "Hi, $userName!",
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    // Search Bar
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.background,
-                                shape = CircleShape,
-                            )
-                            .padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BasicTextField(
-                            value = searchQuery,
-                            onValueChange = onSearchQueryChange,
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
-                            decorationBox = { innerTextField ->
-                                Box(contentAlignment = Alignment.CenterStart) {
-                                    if (searchQuery.isEmpty()) {
-                                        Text(
-                                            text = "Search anything...",
-                                            fontSize = 14.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = "Search",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AvatarCircle(
-    userName: String,
-    size: Dp,
-    fontSize: TextUnit,
-) {
-    // TODO: Replace with Image(painter = painterResource(R.drawable.your_avatar), ...)
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(SafeTalkAppTheme.semanticColors.green.container)
-            .border(
-                width = 1.5.dp,
-                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = userName.take(1).uppercase(),
-            fontSize = fontSize,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
-@Composable
-private fun NotificationBellButton(
-    unreadCount: Int,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
-                shape = CircleShape,
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        BadgedBox(
-            badge = {
-                if (unreadCount > 0) {
-                    Badge {
-                        Text(
-                            text = if (unreadCount > 99) "99+" else unreadCount.toString(),
-                        )
-                    }
-                }
-            },
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Notifications,
-                contentDescription = "Notifications",
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun DashboardFeatureCard(
-    item: DashboardFeatureItem,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(elevation = 1.dp, shape = RoundedCornerShape(26.dp))
-            .clip(RoundedCornerShape(26.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Soft pastel square icon badge (`container` + `main`)
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .background(
-                    color = item.colorPair.container,
-                    shape = RoundedCornerShape(16.dp),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = item.title,
-                tint = item.colorPair.main,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Text(
-            text = item.title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
-
-@Composable
-private fun MindfulArticleCard(
-    article: MindfulArticleItem,
-    onClick: () -> Unit,
-) {
-    val greenPair = SafeTalkAppTheme.semanticColors.green
-    val primaryBrown = MaterialTheme.colorScheme.primary
-
-    Column(
-        modifier = Modifier
-            .width(210.dp)
-            .shadow(elevation = 1.dp, shape = RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable { onClick() }
-            .padding(16.dp),
-    ) {
-        // Circular Profile Silhouette Illustration matching mockup
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(greenPair.container),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.size(56.dp)) {
-                val w = size.width
-                val h = size.height
-                // Neck / Collar
-                drawRect(
-                    color = primaryBrown,
-                    topLeft = Offset(w * 0.42f, h * 0.72f),
-                    size = androidx.compose.ui.geometry.Size(w * 0.36f, h * 0.28f),
-                )
-                // Head silhouette facing left
-                val headPath = Path().apply {
-                    moveTo(w * 0.45f, h * 0.22f)
-                    cubicTo(w * 0.72f, h * 0.22f, w * 0.80f, h * 0.48f, w * 0.74f, h * 0.72f)
-                    lineTo(w * 0.34f, h * 0.72f)
-                    lineTo(w * 0.34f, h * 0.56f)
-                    lineTo(w * 0.24f, h * 0.52f)
-                    lineTo(w * 0.34f, h * 0.40f)
-                    cubicTo(w * 0.34f, h * 0.28f, w * 0.38f, h * 0.22f, w * 0.45f, h * 0.22f)
-                    close()
-                }
-                drawPath(path = headPath, color = greenPair.main)
-                drawCircle(
-                    color = primaryBrown,
-                    radius = 2.dp.toPx(),
-                    center = Offset(w * 0.44f, h * 0.44f),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Category Pill Tag ("MENTAL HEALTH")
-        Text(
-            text = article.category,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.background,
-                    shape = CircleShape,
-                )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Article Title
-        Text(
-            text = article.title,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 19.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Bottom Stats Row (Likes + Views)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(13.dp),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = article.likesCount,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.Visibility,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = article.viewsCount,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, heightDp = 880)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 @Composable
 fun HomeScreenPreview() {
     SafeTalkAppTheme {
