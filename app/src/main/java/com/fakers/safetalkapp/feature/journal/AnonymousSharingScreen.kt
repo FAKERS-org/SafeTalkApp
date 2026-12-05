@@ -91,7 +91,7 @@ fun AnonymousSharingScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        // 1. Top Header Bar: Circular Back Button + Title
+        // Top Header Bar
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),

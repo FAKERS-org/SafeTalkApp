@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 import com.fakers.safetalkapp.feature.home.MindfulArticleItem
 
-
 @Composable
 fun HomeArticleCard(
     article: MindfulArticleItem,
