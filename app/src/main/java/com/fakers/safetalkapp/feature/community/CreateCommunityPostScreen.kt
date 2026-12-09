@@ -121,7 +121,7 @@ fun CreateCommunityPostScreen(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Top Row: Back Chevron + "COMMUNITY POST" Badge
+                // Top Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -241,7 +241,7 @@ fun CreateCommunityPostScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Action Row: "Save to Draft" + "Post"
+                // Action Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -292,7 +292,7 @@ fun CreateCommunityPostScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // "Add An Attachment" 3x2 Grid
+                // 3x2 Grid
                 Text(
                     text = "Add An Attachment",
                     fontSize = 17.sp,
@@ -316,7 +316,6 @@ fun CreateCommunityPostScreen(
                                     .clickable { onAttachmentSelected(label) }
                                     .padding(6.dp),
                             ) {
-                                // Replace with Image(painterResource(...)) once custom SVGs are exported
                                 Box(
                                     modifier = Modifier
                                         .size(68.dp)
@@ -351,6 +350,8 @@ fun CreateCommunityPostScreen(
 @Composable
 fun CreateCommunityPostScreenPreview() {
     SafeTalkAppTheme {
-        CreateCommunityPostScreen(onBackClick = {})
+        CreateCommunityPostScreen(
+            onBackClick = {}
+        )
     }
 }
