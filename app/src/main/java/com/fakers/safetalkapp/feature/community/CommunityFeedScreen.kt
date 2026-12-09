@@ -81,7 +81,7 @@ fun CommunityFeedScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.secondary), // Sage green header
     ) {
-        // 1. Sage Green Header
+        // Sage Green Header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -161,7 +161,7 @@ fun CommunityFeedScreen(
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        // 2. White Bottom Sheet Feed
+        // White Bottom Sheet Feed
         Surface(
             color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),

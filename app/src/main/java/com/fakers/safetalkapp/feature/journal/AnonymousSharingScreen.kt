@@ -84,7 +84,7 @@ fun AnonymousSharingScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background) // Warm cream (`MindfulBrown10`)
+            .background(MaterialTheme.colorScheme.background) // Warm cream
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -183,7 +183,10 @@ fun AnonymousSharingScreen(
                                 text = "Topic",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                color = MaterialTheme
+                                    .colorScheme
+                                    .onSurfaceVariant
+                                    .copy(alpha = 0.65f),
                             )
                         }
                         innerTextField()
@@ -357,7 +360,10 @@ private fun JournalEditorBox(
                                 text = "Write your thoughts here...",
                                 fontSize = 16.sp,
                                 lineHeight = 23.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                color = MaterialTheme
+                                    .colorScheme
+                                    .onSurfaceVariant
+                                    .copy(alpha = 0.45f),
                             )
                         }
                         innerTextField()
