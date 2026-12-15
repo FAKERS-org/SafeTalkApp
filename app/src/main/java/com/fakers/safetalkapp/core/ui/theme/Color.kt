@@ -30,3 +30,9 @@ val GentlePurple10 = Color(0xFFF3EFFB)
 val ZenYellow50 = Color(0xFFF6C945)
 val ZenYellow40 = Color(0xFFFBE48B)
 val ZenYellow10 = Color(0xFFFFF9E6)
+
+// Forest Green
+val ForestGreen = Color(0xFF4A6B2A)
+
+// Soft Sage
+val SoftSageBubble = Color(0xFFE8F0DD)

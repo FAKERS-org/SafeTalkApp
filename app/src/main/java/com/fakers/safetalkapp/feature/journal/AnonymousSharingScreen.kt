@@ -67,10 +67,10 @@ private const val MAX_JOURNAL_CHARS = 500
 @Composable
 fun AnonymousSharingScreen(
     onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onCreateJournalClick: (topic: String, emotion: EmotionItem, content: String) -> Unit,
     onShareToggleClick: () -> Unit = {},
-    onAddPhotoClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    onAddPhotoClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val emotionItems = remember(context) { EmotionRepository.getAll(context) }
@@ -78,8 +78,6 @@ fun AnonymousSharingScreen(
     var topic by remember { mutableStateOf("") }
     var selectedEmotion by remember { mutableStateOf(emotionItems.first()) }
     var journalContent by remember { mutableStateOf("") }
-
-    val semanticColors = SafeTalkAppTheme.semanticColors
 
     Column(
         modifier = modifier
@@ -290,10 +288,7 @@ private fun EmotionFaceItem(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val haloColor by animateColorAsState(
-        targetValue = if (isSelected) emotion.color.copy(alpha = 0.25f) else Color.Transparent,
-        label = "EmotionHaloColor",
-    )
+    val haloColor = if (isSelected) emotion.color.copy(alpha = 0.25f) else Color.Transparent
 
     Box(
         modifier = Modifier

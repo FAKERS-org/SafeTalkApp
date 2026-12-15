@@ -16,6 +16,8 @@ data class SafeTalkSemanticColors(
     val purple: SemanticColorPair,
     val orange: SemanticColorPair,
     val yellow: SemanticColorPair,
+    val forestGreen: Color,
+    val softSageBubble: Color,
 )
 
 val LightSemanticColors = SafeTalkSemanticColors(
@@ -35,6 +37,8 @@ val LightSemanticColors = SafeTalkSemanticColors(
         main = ZenYellow50,
         container = ZenYellow10,
     ),
+    forestGreen = ForestGreen,
+    softSageBubble = SoftSageBubble,
 )
 
 val LocalSemanticColors = staticCompositionLocalOf {
@@ -43,5 +47,7 @@ val LocalSemanticColors = staticCompositionLocalOf {
         purple = SemanticColorPair(Color.Unspecified, Color.Unspecified),
         orange = SemanticColorPair(Color.Unspecified, Color.Unspecified),
         yellow = SemanticColorPair(Color.Unspecified, Color.Unspecified),
+        forestGreen = Color.Unspecified,
+        softSageBubble = Color.Unspecified,
     )
 }
