@@ -46,7 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.feature.components.SafeTalkBottomNavBar
+import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 
 @Composable
 fun ProfileScreen(

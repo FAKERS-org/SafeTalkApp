@@ -74,7 +74,7 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.feature.components.SafeTalkBottomNavBar
+import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 import com.fakers.safetalkapp.feature.home.components.DashboardFeatureCard
 import com.fakers.safetalkapp.feature.home.components.HomeArticleCard
 import com.fakers.safetalkapp.feature.home.components.HomeTopHeader
