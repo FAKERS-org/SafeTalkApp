@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,9 +50,6 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 @Composable
 fun ProfileScreen(
     uiState: UserProfileUiState = UserProfileUiState(),
-    selectedNavTab: Int = 3,
-    onNavTabSelected: (Int) -> Unit = {},
-    onCenterAddClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onViewAllMomentsClick: () -> Unit = {},
@@ -79,24 +75,14 @@ fun ProfileScreen(
         )
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            SafeTalkBottomNavBar(
-                selectedTabIndex = selectedNavTab,
-                onTabSelected = onNavTabSelected,
-                onCenterAddClick = onCenterAddClick,
-            )
-        },
-    ) { innerPadding ->
+    Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentPadding = PaddingValues(
                 top = 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                bottom = 16.dp,
                 start = 18.dp,
                 end = 18.dp,
             ),

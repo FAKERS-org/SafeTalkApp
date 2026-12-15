@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PersonOutline
@@ -175,8 +175,8 @@ fun SafeTalkBottomNavBar(
             Spacer(modifier = Modifier.width(cutoutRadius * 2))
 
             NavTabItem(
-                icon = Icons.Outlined.BarChart,
-                contentDescription = "Analytics",
+                icon = Icons.Outlined.Notifications,
+                contentDescription = "Notifications",
                 isSelected = selectedTabIndex == 2,
                 onClick = { onTabSelected(2) },
             )

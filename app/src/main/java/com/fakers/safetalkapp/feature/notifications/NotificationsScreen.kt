@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,9 +50,6 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 
 @Composable
 fun NotificationsScreen(
-    selectedNavTab: Int = 2,
-    onNavTabSelected: (Int) -> Unit = {},
-    onCenterAddClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onNotificationClick: (CircleNotificationItem) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -130,24 +126,14 @@ fun NotificationsScreen(
     val todayItems = filteredItems.filter { it.section == NotificationSection.TODAY }
     val yesterdayItems = filteredItems.filter { it.section == NotificationSection.YESTERDAY }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            SafeTalkBottomNavBar(
-                selectedTabIndex = selectedNavTab,
-                onTabSelected = onNavTabSelected,
-                onCenterAddClick = onCenterAddClick,
-            )
-        },
-    ) { innerPadding ->
+    Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentPadding = PaddingValues(
                 top = 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                bottom = 16.dp,
                 start = 18.dp,
                 end = 18.dp,
             ),

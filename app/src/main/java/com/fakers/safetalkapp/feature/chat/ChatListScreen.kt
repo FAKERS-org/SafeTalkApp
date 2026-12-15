@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,13 +44,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 
 @Composable
 fun ChatListScreen(
-    selectedNavTab: Int = 1,
-    onNavTabSelected: (Int) -> Unit = {},
-    onCenterAddClick: () -> Unit = {},
     onNewMessageClick: () -> Unit = {},
     onRequestsClick: () -> Unit = {},
     onThreadClick: (ChatThreadItem) -> Unit = {},
@@ -70,50 +65,7 @@ fun ChatListScreen(
         )
     }
 
-    val threads = remember {
-        listOf(
-            ChatThreadItem(
-                id = "1",
-                name = "Erika",
-                lastMessage = "You: That face! 💚",
-                timeLabel = "9:35",
-                unreadCount = 0,
-                isOnline = true,
-            ),
-            ChatThreadItem(
-                id = "2",
-                name = "ufo67",
-                lastMessage = "Did you see the post I sent?",
-                timeLabel = "12m",
-                unreadCount = 1,
-                isOnline = true,
-            ),
-            ChatThreadItem(
-                id = "3",
-                name = "newS",
-                lastMessage = "That made my whole day.",
-                timeLabel = "1h",
-                unreadCount = 0,
-                isOnline = true,
-            ),
-            ChatThreadItem(
-                id = "4",
-                name = "zara",
-                lastMessage = "You: Definitely joining next time!",
-                timeLabel = "2h",
-                unreadCount = 0,
-                isOnline = false,
-            ),
-            ChatThreadItem(
-                id = "5",
-                name = "Cat people",
-                lastMessage = "Erika: This is our kind of chaos.",
-                timeLabel = "Yesterday",
-                unreadCount = 0,
-                isOnline = false,
-            ),
-        )
-    }
+    val threads = ChatRepository.threads
 
     val filteredThreads = remember(searchQuery, threads) {
         if (searchQuery.isBlank()) threads
@@ -123,24 +75,14 @@ fun ChatListScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            SafeTalkBottomNavBar(
-                selectedTabIndex = selectedNavTab,
-                onTabSelected = onNavTabSelected,
-                onCenterAddClick = onCenterAddClick,
-            )
-        },
-    ) { innerPadding ->
+    Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentPadding = PaddingValues(
                 top = 12.dp,
-                bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                bottom = 16.dp,
                 start = 18.dp,
                 end = 18.dp,
             ),

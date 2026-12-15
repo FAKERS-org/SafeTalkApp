@@ -44,13 +44,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 import com.fakers.safetalkapp.feature.community.components.CommunityPostCard
-import com.fakers.safetalkapp.feature.community.components.CommunityPostUiModel
+import com.fakers.safetalkapp.feature.community.CommunityPostUiModel
 
 @Composable
 fun SupportGroupBrowseScreen(
     userName: String = "Shinomiya Kaguya",
     totalPostsCount: Int = 25,
     onNotificationClick: () -> Unit = {},
+    onPostClick: (CommunityPostUiModel) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semantic = SafeTalkAppTheme.semanticColors
@@ -68,30 +69,7 @@ fun SupportGroupBrowseScreen(
         )
     }
 
-    val posts = remember {
-        listOf(
-            CommunityPostUiModel(
-                id = "1",
-                authorName = "User",
-                timeAgo = "1m ago",
-                bodyText = "Everyday I thank god that I'm alive. Super Duper grateful for Doc F.",
-                hashtags = listOf("#gratefulness", "#SafeTalkrocks"),
-                hasMediaGallery = true,
-                extraPhotoCount = 4,
-                likesCount = 45,
-                commentsCount = 5,
-            ),
-            CommunityPostUiModel(
-                id = "2",
-                authorName = "Swifty Taylor",
-                timeAgo = "3m ago",
-                bodyText = "I feel ABSOLUTELY HUMBLED because of Dr Dalin. She is an amazing doctor, better than Dr. Lorng!",
-                hashtags = listOf("#lorngsux", "#gratefulness", "#SafeTalkrocks"),
-                likesCount = 31,
-                commentsCount = 8,
-            ),
-        )
-    }
+    val posts = CommunityPostRepository.posts.filter { it.id.startsWith("support_") }
 
     LazyColumn(
         modifier = modifier
@@ -237,9 +215,12 @@ fun SupportGroupBrowseScreen(
             }
         }
 
-        // 3. Posts Feed
+        // 3. Community posts
         items(posts, key = { it.id }) { post ->
-            CommunityPostCard(post = post)
+            CommunityPostCard(
+                post = post,
+                onPostClick = { onPostClick(post) },
+            )
         }
     }
 }

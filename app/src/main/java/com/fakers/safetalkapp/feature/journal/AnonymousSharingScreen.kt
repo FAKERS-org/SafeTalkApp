@@ -68,6 +68,7 @@ private const val MAX_JOURNAL_CHARS = 500
 fun AnonymousSharingScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    initialTopic: String = "",
     onCreateJournalClick: (topic: String, emotion: EmotionItem, content: String) -> Unit,
     onShareToggleClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {}
@@ -75,7 +76,7 @@ fun AnonymousSharingScreen(
     val context = LocalContext.current
     val emotionItems = remember(context) { EmotionRepository.getAll(context) }
 
-    var topic by remember { mutableStateOf("") }
+    var topic by remember { mutableStateOf(initialTopic) }
     var selectedEmotion by remember { mutableStateOf(emotionItems.first()) }
     var journalContent by remember { mutableStateOf("") }
 

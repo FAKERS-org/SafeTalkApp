@@ -39,18 +39,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-
-data class CommunityPostUiModel(
-    val id: String,
-    val authorName: String,
-    val timeAgo: String,
-    val bodyText: String,
-    val hashtags: List<String>,
-    val hasMediaGallery: Boolean = false,
-    val extraPhotoCount: Int = 0,
-    val likesCount: Int = 0,
-    val commentsCount: Int = 0,
-)
+import com.fakers.safetalkapp.feature.community.CommunityPostUiModel
 
 @Composable
 fun CommunityPostCard(
@@ -58,11 +47,13 @@ fun CommunityPostCard(
     onLikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onShareClick: () -> Unit = {},
+    onPostClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clickable { onPostClick() }
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
         // 1. Author Row

@@ -46,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,7 +73,6 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 import com.fakers.safetalkapp.feature.home.components.DashboardFeatureCard
 import com.fakers.safetalkapp.feature.home.components.HomeArticleCard
 import com.fakers.safetalkapp.feature.home.components.HomeTopHeader
@@ -89,11 +87,9 @@ fun HomeScreen(
     onDashboardFeatureClick: (String) -> Unit = {},
     onSeeAllArticlesClick: () -> Unit = {},
     onArticleClick: (String) -> Unit = {},
-    onCenterAddClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var selectedNavTab by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val maxCollapsePx = with(density) { 105.dp.toPx() }
     var collapseOffsetPx by remember { mutableFloatStateOf(0f) }
@@ -196,13 +192,6 @@ fun HomeScreen(
                 onSearchQueryChange = { searchQuery = it },
                 onNotificationClick = onNotificationClick,
                 collapseProgress = collapseProgress,
-            )
-        },
-        bottomBar = {
-            SafeTalkBottomNavBar(
-                selectedTabIndex = selectedNavTab,
-                onTabSelected = { selectedNavTab = it },
-                onCenterAddClick = onCenterAddClick,
             )
         },
     ) { innerPadding ->
