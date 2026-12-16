@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,7 +52,7 @@ fun SafeTalkBottomNavBar(
 ) {
     val density = LocalDensity.current
 
-    // 1. Exact dimensions so FAB and cutout share the exact same center point
+    // Exact dimensions so FAB and cutout share the exact same center point
     val fabSize = 56.dp
     val fabRadius = fabSize / 2
     val cradleGap = 8.dp
@@ -71,7 +72,7 @@ fun SafeTalkBottomNavBar(
         val R = cutoutRadiusPx
         val r = filletPx
 
-        // Exact horizontal offset and tangent angle so fillet meets both y=0 and the circle smoothly
+        // Exact horizontal offset and tangent angle so fillet
         val dx = kotlin.math.sqrt(R * R + 2f * R * r)
         val thetaRad = kotlin.math.asin(r / (R + r))
         val thetaDeg = Math.toDegrees(thetaRad.toDouble()).toFloat()
@@ -89,7 +90,7 @@ fun SafeTalkBottomNavBar(
             moveTo(centerX - dx, -10f)
             lineTo(centerX - dx, 0f)
 
-            // 1. Left tangent fillet (curves smoothly from y=0 down onto the cutout circle)
+            // Left tangent fillet
             arcTo(
                 rect = Rect(
                     left = centerX - dx - r,
@@ -102,7 +103,7 @@ fun SafeTalkBottomNavBar(
                 forceMoveTo = false,
             )
 
-            // 2. Main circular cradle (starts and ends at exact tangent points)
+            // Main circular cradle
             arcTo(
                 rect = Rect(
                     left = centerX - R,
@@ -115,7 +116,7 @@ fun SafeTalkBottomNavBar(
                 forceMoveTo = false,
             )
 
-            // 3. Right tangent fillet (curves smoothly from the cutout circle back up to y=0)
+            // Right tangent fillet
             arcTo(
                 rect = Rect(
                     left = centerX + dx - r,
@@ -135,16 +136,16 @@ fun SafeTalkBottomNavBar(
         op(pillPath, cutoutPath, PathOperation.Difference)
     }
 
-    // Total height = fabRadius (top half of FAB sticking out) + pillHeight
+    // Total height
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .height(fabRadius + pillHeight), // 28.dp + 64.dp = 92.dp
+            .height(fabRadius + pillHeight),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        // White Bottom Navigation Pill
+        // Bottom Navigation Pill
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -248,7 +249,7 @@ private fun NavTabItem(
     }
 }
 
-@Preview(showBackground = true)
+@Preview()
 @Composable
 fun SafeTalkBottomNavBarPreview() {
     SafeTalkAppTheme {

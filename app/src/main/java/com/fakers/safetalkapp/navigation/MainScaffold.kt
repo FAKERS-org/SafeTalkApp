@@ -6,6 +6,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -45,7 +46,7 @@ fun MainScaffold(
 
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         bottomBar = {
             SafeTalkBottomNavBar(
                 selectedTabIndex = selectedTabIndex,
@@ -53,8 +54,6 @@ fun MainScaffold(
                     val route = tabRoute(index) ?: return@SafeTalkBottomNavBar
 
                     navController.navigate(route) {
-                        // Pop back to the graph start (Home) so tabs stay siblings,
-                        // instead of stacking Home -> Chat -> Profile -> ...
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }
@@ -63,12 +62,12 @@ fun MainScaffold(
                     }
                 },
                 onCenterAddClick = {
-                    navController.navigate(AppRoute.CreateJournal())
+                    navController.navigate(route = AppRoute.CreateJournal())
                 },
             )
         },
     ) { innerPadding ->
-        content(Modifier.padding(innerPadding))
+        content(Modifier.padding(paddingValues = innerPadding))
     }
 }
 

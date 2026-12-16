@@ -106,7 +106,7 @@ fun ChatDetailScreen(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             ChatDetailTopBar(
                 friendName = friendName,
