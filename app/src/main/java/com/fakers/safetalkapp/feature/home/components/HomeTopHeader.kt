@@ -78,7 +78,9 @@ fun HomeTopHeader(
         ) {
             // Top Pinned Row
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp, horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -86,8 +88,8 @@ fun HomeTopHeader(
                     modifier = Modifier,
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    // Date Row
-                    if (progress < 0.7f) {
+                    // Date Row - only shows before pinned state starts (progress < 0.3f)
+                    if (progress < 0.3f) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.graphicsLayer { alpha = contentAlpha },

@@ -136,19 +136,17 @@ fun SafeTalkBottomNavBar(
         op(pillPath, cutoutPath, PathOperation.Difference)
     }
 
-    // Total height
+    // Total height - wrapped content instead of fillMaxWidth to test centering
     Box(
         modifier = modifier
-            .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .height(fabRadius + pillHeight),
-        contentAlignment = Alignment.BottomCenter,
+        contentAlignment = Alignment.Center,
     ) {
-        // Bottom Navigation Pill
+        // Bottom Navigation Pill - wrapped content
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .height(pillHeight)
                 .shadow(elevation = 8.dp, shape = cradledBarShape)
                 .background(
@@ -192,7 +190,7 @@ fun SafeTalkBottomNavBar(
         // Center Sage Green FAB
         Box(
             modifier = Modifier
-                .align(Alignment.TopCenter)
+                .align(Alignment.Center)
                 .size(fabSize)
                 .shadow(
                     elevation = 6.dp,
