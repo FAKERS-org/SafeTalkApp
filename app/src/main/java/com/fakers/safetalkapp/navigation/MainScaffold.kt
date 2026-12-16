@@ -1,14 +1,12 @@
 package com.fakers.safetalkapp.navigation
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -17,11 +15,19 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 /**
  * Shell for the main (post-login) graph.
  *
- * Renders tab content directly without a Scaffold wrapper, and hosts the
- * bottom nav bar at the bottom. Tab destinations render their content into
- * [content] and receive a [Modifier].
+ * This is the *only* place the bottom bar is hosted. Tab destinations render
+ * their content into [content] and receive a [Modifier] that already carries
+ * the Scaffold's bottom inset, so screens never build their own Scaffold just
+ * to clear the bar.
  *
- * Tab selection is derived from the back stack.
+ * Tab selection is derived from the back stack instead of being kept in screen
+ * state, which keeps the highlight correct after process death, configuration
+ * changes, and back navigation. Switching tabs uses the standard
+ * save-state/restore-state recipe so each tab keeps its own scroll position
+ * and local UI state.
+ *
+ * The center "+" button is not a tab: it pushes [AppRoute.CreateJournal] on top
+ * of the current tab, so back returns to wherever the user was.
  */
 @Composable
 fun MainScaffold(
@@ -38,31 +44,30 @@ fun MainScaffold(
         else -> TAB_HOME
     }
 
-    // Content fills the available space; bottom nav bar overlays at the bottom
-    Box(modifier = modifier.fillMaxSize()) {
-        // Add bottom padding so content scrolls above the nav bar, not under it
-        content(modifier.padding(bottom = 108.dp))
+    Scaffold(
+        modifier = modifier,
+        containerColor = Color.Transparent,
+        bottomBar = {
+            SafeTalkBottomNavBar(
+                selectedTabIndex = selectedTabIndex,
+                onTabSelected = { index ->
+                    val route = tabRoute(index) ?: return@SafeTalkBottomNavBar
 
-        SafeTalkBottomNavBar(
-            selectedTabIndex = selectedTabIndex,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp),
-            onTabSelected = { index ->
-                val route = tabRoute(index) ?: return@SafeTalkBottomNavBar
-
-                navController.navigate(route) {
-                    popUpTo(navController.graph.findStartDestination().id) {
-                        saveState = true
+                    navController.navigate(route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
                     }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            },
-            onCenterAddClick = {
-                navController.navigate(route = AppRoute.CreateJournal())
-            },
-        )
+                },
+                onCenterAddClick = {
+                    navController.navigate(route = AppRoute.CreateJournal())
+                },
+            )
+        },
+    ) { innerPadding ->
+        content(Modifier.padding(paddingValues = innerPadding))
     }
 }
 
