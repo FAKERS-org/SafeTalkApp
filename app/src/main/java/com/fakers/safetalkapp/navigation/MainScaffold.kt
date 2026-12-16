@@ -67,7 +67,9 @@ fun MainScaffold(
             )
         },
     ) { innerPadding ->
-        content(Modifier.padding(paddingValues = innerPadding))
+        // Let content extend under the bottom nav bar so the pill floats above content
+        // Apply top padding for status bar; bottom is left unpadded so content goes under the pill
+        content(Modifier.padding(top = innerPadding.calculateTopPadding()))
     }
 }
 
