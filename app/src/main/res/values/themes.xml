@@ -2,7 +2,7 @@
 <resources>
 
     <style name="Theme.SafeTalkApp" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/mindful_brown_10</item>
     </style>
 
 </resources>
