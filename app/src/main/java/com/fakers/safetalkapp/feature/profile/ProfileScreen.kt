@@ -56,6 +56,7 @@ fun ProfileScreen(
     onMomentClick: (SavedMomentCollection) -> Unit = {},
     onSavedActivityClick: () -> Unit = {},
     onPrivacySafetyClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors

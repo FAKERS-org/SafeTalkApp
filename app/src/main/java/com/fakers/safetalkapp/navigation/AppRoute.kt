@@ -3,20 +3,25 @@ package com.fakers.safetalkapp.navigation
 import kotlinx.serialization.Serializable
 
 /**
- * Every destination in the app graph.
+ * Every destination in the app graph, organized by navigation graph:
  *
- * Auth destinations live directly on the root graph. Everything after login
- * lives inside the nested [Main] graph, whose Scaffold owns the bottom bar:
- *
- *  - the four tab destinations ([Home] is the start destination, so back from
- *    any tab lands here and exits the graph), and
- *  - pushed destinations such as [CreateJournal], [ChatDetail], and
- *    community/support-group screens, which are declared *outside* [Main]
- *    so they render full-screen with no bottom bar.
+ * - [Splash] — entry point; checks session and routes to Auth or Main
+ * - [Auth] — root graph, no bottom bar (Welcome, SignIn, SignUp)
+ * - [Main] — nested graph root; owns [MainScaffold] + bottom bar
+ * - [MainTab] — tab destinations inside [Main] (Home, ChatList, Notifications, Profile)
+ * - [Feature] — full-screen pushed destinations outside [Main] (no bottom bar)
  */
 sealed interface AppRoute {
 
-    //region Auth (root graph)
+    /** Entry point: checks session state and routes to Auth or Main. */
+    @Serializable
+    data object Splash : AppRoute
+
+    //region Auth graph (root; no bottom bar)
+
+    /** Graph route for the auth nested navigation graph. */
+    @Serializable
+    data object Auth : AppRoute
 
     @Serializable
     data object Welcome : AppRoute
@@ -29,45 +34,51 @@ sealed interface AppRoute {
 
     //endregion
 
-    //region Main graph (nested; Scaffold + bottom bar owned by the shell)
+    //region Main graph (nested; Scaffold + bottom bar owned by [MainScaffold])
 
     /** Route of the nested main graph itself. Never navigated to directly. */
     @Serializable
     data object Main : AppRoute
 
-    @Serializable
-    data object Home : AppRoute
+    sealed interface MainTab : AppRoute {
 
-    @Serializable
-    data object ChatList : AppRoute
+        @Serializable
+        data object Home : MainTab
 
-    @Serializable
-    data object Notifications : AppRoute
+        @Serializable
+        data object ChatList : MainTab
 
-    @Serializable
-    data object Profile : AppRoute
+        @Serializable
+        data object Notifications : MainTab
+
+        @Serializable
+        data object Profile : MainTab
+    }
 
     //endregion
 
-    //region Pushed destinations (outside the main graph: no bottom bar)
+    //region Feature graph (full-screen pushed destinations; no bottom bar)
 
-    @Serializable
-    data class ChatDetail(val threadId: String) : AppRoute
+    sealed interface Feature : AppRoute {
 
-    @Serializable
-    data class CreateJournal(val topic: String = "") : AppRoute
+        @Serializable
+        data class ChatDetail(val threadId: String) : Feature
 
-    @Serializable
-    data object SupportGroupBrowse : AppRoute
+        @Serializable
+        data class CreateJournal(val topic: String = "") : Feature
 
-    @Serializable
-    data object CreateCommunityPost : AppRoute
+        @Serializable
+        data object SupportGroupBrowse : Feature
 
-    @Serializable
-    data object CommunityWelcome : AppRoute
+        @Serializable
+        data object CreateCommunityPost : Feature
 
-    @Serializable
-    data class CommunityPostDetail(val postId: String) : AppRoute
+        @Serializable
+        data object CommunityWelcome : Feature
+
+        @Serializable
+        data class CommunityPostDetail(val postId: String) : Feature
+    }
 
     //endregion
 }

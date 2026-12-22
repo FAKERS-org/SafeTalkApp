@@ -37,10 +37,10 @@ fun MainScaffold(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selectedTabIndex = when (backStackEntry?.destination?.route) {
-        AppRoute.Home::class.qualifiedName -> TAB_HOME
-        AppRoute.ChatList::class.qualifiedName -> TAB_CHAT
-        AppRoute.Notifications::class.qualifiedName -> TAB_NOTIFICATIONS
-        AppRoute.Profile::class.qualifiedName -> TAB_PROFILE
+        AppRoute.MainTab.Home::class.qualifiedName -> TAB_HOME
+        AppRoute.MainTab.ChatList::class.qualifiedName -> TAB_CHAT
+        AppRoute.MainTab.Notifications::class.qualifiedName -> TAB_NOTIFICATIONS
+        AppRoute.MainTab.Profile::class.qualifiedName -> TAB_PROFILE
         else -> TAB_HOME
     }
 
@@ -62,7 +62,7 @@ fun MainScaffold(
                     }
                 },
                 onCenterAddClick = {
-                    navController.navigate(route = AppRoute.CreateJournal())
+                    navController.navigate(route = AppRoute.Feature.CreateJournal())
                 },
             )
         },
@@ -79,9 +79,9 @@ private const val TAB_NOTIFICATIONS = 2
 private const val TAB_PROFILE = 3
 
 private fun tabRoute(index: Int): AppRoute? = when (index) {
-    TAB_HOME -> AppRoute.Home
-    TAB_CHAT -> AppRoute.ChatList
-    TAB_NOTIFICATIONS -> AppRoute.Notifications
-    TAB_PROFILE -> AppRoute.Profile
+    TAB_HOME -> AppRoute.MainTab.Home
+    TAB_CHAT -> AppRoute.MainTab.ChatList
+    TAB_NOTIFICATIONS -> AppRoute.MainTab.Notifications
+    TAB_PROFILE -> AppRoute.MainTab.Profile
     else -> null
 }
