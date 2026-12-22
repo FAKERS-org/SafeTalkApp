@@ -77,7 +77,28 @@ sealed interface AppRoute {
         data object CommunityWelcome : Feature
 
         @Serializable
+        data object CommunityFeed : Feature
+
+        @Serializable
         data class CommunityPostDetail(val postId: String) : Feature
+
+        @Serializable
+        data object ResourceLibrary : Feature
+
+        @Serializable
+        data class ArticleDetail(val articleId: String) : Feature
+
+        @Serializable
+        data object ActiveListening : Feature
+
+        @Serializable
+        data object Settings : Feature
+
+        @Serializable
+        data object EditProfile : Feature
+
+        @Serializable
+        data object NewChat : Feature
     }
 
     //endregion

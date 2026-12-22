@@ -67,7 +67,10 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 fun CommunityScreen(
     dateText: String = "Tue, 10 November 2026",
     modifier: Modifier = Modifier,
+    onBackClick: () -> Unit = {},
+    onNewPostClick: () -> Unit = {},
     onStoryClick: (StoryItem) -> Unit = {},
+    onPostClick: (CommunityPostItem) -> Unit = {},
     onCommentClick: (CommunityPostItem) -> Unit = {},
     onShareClick: (CommunityPostItem) -> Unit = {},
 ) {
@@ -140,6 +143,7 @@ fun CommunityScreen(
             items(posts, key = { it.id }) { post ->
                 CommunityPostCardItem(
                     post = post,
+                    onPostClick = { onPostClick(post) },
                     onLikeToggle = {
                         val index = posts.indexOfFirst { it.id == post.id }
                         if (index != -1) {
@@ -307,6 +311,7 @@ private fun StoryAvatarItem(
 @Composable
 private fun CommunityPostCardItem(
     post: CommunityPostItem,
+    onPostClick: () -> Unit,
     onLikeToggle: () -> Unit,
     onBookmarkToggle: () -> Unit,
     onCommentClick: () -> Unit,
@@ -319,7 +324,9 @@ private fun CommunityPostCardItem(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp),
         shadowElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onPostClick() },
     ) {
         Column(
             modifier = Modifier

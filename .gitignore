@@ -62,3 +62,6 @@ obj/
 ehthumbs.db
 Thumbs.db
 Desktop.ini
+
+# AI Agents
+.kilo

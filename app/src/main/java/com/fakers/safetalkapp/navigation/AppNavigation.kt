@@ -19,15 +19,22 @@ import com.fakers.safetalkapp.feature.auth.WelcomeScreen
 import com.fakers.safetalkapp.feature.chat.ChatDetailScreen
 import com.fakers.safetalkapp.feature.chat.ChatListScreen
 import com.fakers.safetalkapp.feature.chat.ChatRepository
+import com.fakers.safetalkapp.feature.chat.NewChatScreen
 import com.fakers.safetalkapp.feature.community.CommunityPostDetailScreen
 import com.fakers.safetalkapp.feature.community.CommunityPostRepository
+import com.fakers.safetalkapp.feature.community.CommunityScreen
 import com.fakers.safetalkapp.feature.community.CommunityWelcomeScreen
 import com.fakers.safetalkapp.feature.community.CreateCommunityPostScreen
 import com.fakers.safetalkapp.feature.community.SupportGroupBrowseScreen
+import com.fakers.safetalkapp.feature.home.ActiveListeningScreen
+import com.fakers.safetalkapp.feature.home.ArticleDetailScreen
 import com.fakers.safetalkapp.feature.home.HomeScreen
+import com.fakers.safetalkapp.feature.home.ResourceLibraryScreen
 import com.fakers.safetalkapp.feature.journal.AnonymousSharingScreen
 import com.fakers.safetalkapp.feature.notifications.NotificationsScreen
+import com.fakers.safetalkapp.feature.profile.EditProfileScreen
 import com.fakers.safetalkapp.feature.profile.ProfileScreen
+import com.fakers.safetalkapp.feature.profile.SettingsScreen
 
 @Composable
 fun AppNavigation(
@@ -113,6 +120,12 @@ fun AppNavigation(
                         onDashboardFeatureClick = { featureId ->
                             navController.navigateToDashboardFeature(featureId)
                         },
+                        onSeeAllArticlesClick = {
+                            navController.navigate(AppRoute.Feature.ResourceLibrary)
+                        },
+                        onArticleClick = { articleId ->
+                            navController.navigate(AppRoute.Feature.ArticleDetail(articleId))
+                        },
                     )
                 }
             }
@@ -121,6 +134,9 @@ fun AppNavigation(
                 MainScaffold(navController = navController) { contentModifier ->
                     ChatListScreen(
                         modifier = contentModifier,
+                        onNewMessageClick = {
+                            navController.navigate(AppRoute.Feature.NewChat)
+                        },
                         onThreadClick = { thread ->
                             navController.navigate(AppRoute.Feature.ChatDetail(thread.id))
                         },
@@ -138,6 +154,12 @@ fun AppNavigation(
                 MainScaffold(navController = navController) { contentModifier ->
                     ProfileScreen(
                         modifier = contentModifier,
+                        onSettingsClick = {
+                            navController.navigate(AppRoute.Feature.Settings)
+                        },
+                        onEditProfileClick = {
+                            navController.navigate(AppRoute.Feature.EditProfile)
+                        },
                         onLogoutClick = {
                             navController.handleLogout()
                         },
@@ -187,7 +209,15 @@ fun AppNavigation(
         composable<AppRoute.Feature.CommunityWelcome> {
             CommunityWelcomeScreen(
                 onStartPostingClick = {
-                    navController.navigate(AppRoute.Feature.CreateCommunityPost)
+                    navController.navigate(AppRoute.Feature.CommunityFeed)
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.CommunityFeed> {
+            CommunityScreen(
+                onCommentClick = { post ->
+                    navController.navigate(AppRoute.Feature.CommunityPostDetail(post.id))
                 },
             )
         }
@@ -217,6 +247,76 @@ fun AppNavigation(
                 navController.popBackStack()
             }
         }
+
+        composable<AppRoute.Feature.ResourceLibrary> {
+            ResourceLibraryScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onArticleClick = { articleId ->
+                    navController.navigate(AppRoute.Feature.ArticleDetail(articleId))
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.ArticleDetail> { backStackEntry ->
+            val route: AppRoute.Feature.ArticleDetail = backStackEntry.toRoute()
+            ArticleDetailScreen(
+                articleId = route.articleId,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.ActiveListening> {
+            ActiveListeningScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onStartSessionClick = {
+                    navController.navigate(AppRoute.MainTab.ChatList)
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.Settings> {
+            SettingsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onEditProfileClick = {
+                    navController.navigate(AppRoute.Feature.EditProfile)
+                },
+                onLogoutClick = {
+                    navController.handleLogout()
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.EditProfile> {
+            EditProfileScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onSaveClick = { _, _ ->
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.NewChat> {
+            NewChatScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onPeerSelectClick = { threadId ->
+                    navController.navigate(AppRoute.Feature.ChatDetail(threadId)) {
+                        popUpTo(AppRoute.Feature.NewChat) { inclusive = true }
+                    }
+                },
+            )
+        }
         //endregion
     }
 }
@@ -233,15 +333,13 @@ private fun NavHostController.navigateToMainGraph() {
 
 /**
  * Routes a Home dashboard card id to its destination.
- *
- * Ids without a destination yet ("active_listening", "resource_library")
- * intentionally do nothing: the card stays a visual placeholder until its
- * screen exists, instead of navigating to a route that has no composable.
  */
 private fun NavHostController.navigateToDashboardFeature(featureId: String) {
     when (featureId) {
         "anonymous_sharing" -> navigate(AppRoute.Feature.CreateJournal())
         "support_groups" -> navigate(AppRoute.Feature.SupportGroupBrowse)
+        "active_listening" -> navigate(AppRoute.Feature.ActiveListening)
+        "resource_library" -> navigate(AppRoute.Feature.ResourceLibrary)
         else -> Unit
     }
 }
