@@ -50,6 +50,7 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 @Composable
 fun ProfileScreen(
     uiState: UserProfileUiState = UserProfileUiState(),
+    savedCollections: List<SavedMomentCollection> = InMemoryProfileRepository.seedSavedCollections(),
     onSettingsClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onViewAllMomentsClick: () -> Unit = {},
@@ -60,21 +61,6 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
-
-    val savedCollections = remember {
-        listOf(
-            SavedMomentCollection(
-                id = "1",
-                title = "Daily serotonin",
-                savedCountText = "12 saved",
-            ),
-            SavedMomentCollection(
-                id = "2",
-                title = "Cat club",
-                savedCountText = "8 saved",
-            ),
-        )
-    }
 
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(

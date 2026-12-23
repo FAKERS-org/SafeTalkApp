@@ -23,3 +23,10 @@ data class ChatMessageItem(
     val isRead: Boolean = true,
     val hasPhotoAttachment: Boolean = false,
 )
+
+data class PeerListenerItem(
+    val id: String,
+    val name: String,
+    val role: String,
+    val isOnline: Boolean,
+)

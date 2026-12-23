@@ -65,54 +65,20 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun CommunityScreen(
-    dateText: String = "Tue, 10 November 2026",
+    uiState: CommunityViewModel.UiState = CommunityViewModel.UiState(
+        stories = InMemoryCommunityPostRepository.seedStories(),
+        posts = InMemoryCommunityPostRepository.seedFeedPosts(),
+    ),
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
     onNewPostClick: () -> Unit = {},
     onStoryClick: (StoryItem) -> Unit = {},
     onPostClick: (CommunityPostItem) -> Unit = {},
+    onLikeToggle: (String) -> Unit = {},
+    onBookmarkToggle: (String) -> Unit = {},
     onCommentClick: (CommunityPostItem) -> Unit = {},
     onShareClick: (CommunityPostItem) -> Unit = {},
 ) {
-    val stories = remember {
-        listOf(
-            StoryItem(id = "me", username = "My Story", isCurrentUser = true, hasUnseenStory = false, avatarInitial = "E"),
-            StoryItem(id = "1", username = "Erika", hasUnseenStory = true),
-            StoryItem(id = "2", username = "ufo67", hasUnseenStory = true),
-            StoryItem(id = "3", username = "newS", hasUnseenStory = true),
-            StoryItem(id = "4", username = "zara", hasUnseenStory = true),
-        )
-    }
-
-    val posts = remember {
-        mutableStateListOf(
-            CommunityPostItem(
-                id = "post_1",
-                authorName = "Erika",
-                moodTag = "Just vent",
-                timestamp = "2h ago | Mon, 10 Nov 2026",
-                caption = "Sometimes, I wish we have reset button..",
-                likesCount = "1.5K",
-                commentsCount = "109",
-                repostsCount = "178",
-                sharesCount = "22",
-                photoCount = 4,
-            ),
-            CommunityPostItem(
-                id = "post_2",
-                authorName = "ufo67",
-                moodTag = "Grateful",
-                timestamp = "4h ago | Mon, 10 Nov 2026",
-                caption = "Taking a slow walk outside really cleared my head today. Small steps count.",
-                likesCount = "842",
-                commentsCount = "46",
-                repostsCount = "64",
-                sharesCount = "11",
-                photoCount = 1,
-            ),
-        )
-    }
-
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -128,34 +94,24 @@ fun CommunityScreen(
         ) {
             // 1. Top "Safetalk" Brand Header + Date
             item {
-                CommunityHeader(dateText = dateText)
+                CommunityHeader(dateText = uiState.dateText)
             }
 
             // 2. Horizontal Stories Strip Card
             item {
                 CommunityStoriesBarCard(
-                    stories = stories,
+                    stories = uiState.stories,
                     onStoryClick = onStoryClick,
                 )
             }
 
             // 3. Community post cards
-            items(posts, key = { it.id }) { post ->
+            items(uiState.posts, key = { it.id }) { post ->
                 CommunityPostCardItem(
                     post = post,
                     onPostClick = { onPostClick(post) },
-                    onLikeToggle = {
-                        val index = posts.indexOfFirst { it.id == post.id }
-                        if (index != -1) {
-                            posts[index] = post.copy(isLiked = !post.isLiked)
-                        }
-                    },
-                    onBookmarkToggle = {
-                        val index = posts.indexOfFirst { it.id == post.id }
-                        if (index != -1) {
-                            posts[index] = post.copy(isBookmarked = !post.isBookmarked)
-                        }
-                    },
+                    onLikeToggle = { onLikeToggle(post.id) },
+                    onBookmarkToggle = { onBookmarkToggle(post.id) },
                     onCommentClick = { onCommentClick(post) },
                     onShareClick = { onShareClick(post) },
                 )

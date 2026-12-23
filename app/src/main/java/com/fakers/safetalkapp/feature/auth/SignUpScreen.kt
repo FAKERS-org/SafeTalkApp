@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,14 +51,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
-import com.fakers.safetalkapp.feature.auth.components.SafeTalkAuthScreenContainer
 import com.fakers.safetalkapp.feature.auth.components.PasswordEyeIcon
+import com.fakers.safetalkapp.feature.auth.components.SafeTalkAuthScreenContainer
 import com.fakers.safetalkapp.feature.auth.components.SafeTalkPillTextField
 
 @Composable
 fun SignUpScreen(
-    onSignUpSuccess: () -> Unit,
     onSignInClick: () -> Unit,
+    onSignUpClick: (email: String, password: String) -> Unit,
+    isLoading: Boolean = false,
+    serverErrorMessage: String? = null,
+    onDismissError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var email by remember { mutableStateOf(value = "") }
@@ -71,8 +75,9 @@ fun SignUpScreen(
     var isPasswordError by remember { mutableStateOf(value = false) }
     var alertMessage by remember { mutableStateOf<String?>(value = null) }
 
+    val activeError = alertMessage ?: serverErrorMessage
+
     Box(modifier = modifier.fillMaxSize()) {
-        // Main Form (Even spacing, zero dead gaps)
         SafeTalkAuthScreenContainer(
             title = "Sign Up For Free",
         ) {
@@ -81,10 +86,9 @@ fun SignUpScreen(
                 value = email,
                 onValueChange = {
                     email = it
-                    if (isEmailError) {
-                        isEmailError = false
-                        alertMessage = null
-                    }
+                    if (isEmailError) isEmailError = false
+                    alertMessage = null
+                    if (serverErrorMessage != null) onDismissError()
                 },
                 placeholder = "Enter your email...",
                 leadingIcon = Icons.Outlined.Email,
@@ -102,10 +106,9 @@ fun SignUpScreen(
                 value = password,
                 onValueChange = {
                     password = it
-                    if (isPasswordError) {
-                        isPasswordError = false
-                        alertMessage = null
-                    }
+                    if (isPasswordError) isPasswordError = false
+                    alertMessage = null
+                    if (serverErrorMessage != null) onDismissError()
                 },
                 placeholder = "Enter your password...",
                 leadingIcon = Icons.Outlined.Lock,
@@ -136,10 +139,9 @@ fun SignUpScreen(
                 value = confirmPassword,
                 onValueChange = {
                     confirmPassword = it
-                    if (isPasswordError) {
-                        isPasswordError = false
-                        alertMessage = null
-                    }
+                    if (isPasswordError) isPasswordError = false
+                    alertMessage = null
+                    if (serverErrorMessage != null) onDismissError()
                 },
                 placeholder = "Confirm your password...",
                 leadingIcon = Icons.Outlined.Lock,
@@ -170,37 +172,48 @@ fun SignUpScreen(
                     val validEmail = email.isNotBlank() &&
                             Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
                     val validPasswords = password.isNotEmpty() && password == confirmPassword
+                    val validLength = password.length >= 6
 
                     isEmailError = !validEmail
-                    isPasswordError = !validPasswords
+                    isPasswordError = !validPasswords || !validLength
 
                     alertMessage = when {
                         !validEmail -> "Invalid Email Address!!!"
                         password.isEmpty() -> "Please enter a password!"
+                        !validLength -> "Password must be at least 6 characters!"
                         password != confirmPassword -> "Passwords do not match!"
                         else -> null
                     }
 
-                    if (validEmail && validPasswords) {
-                        onSignUpSuccess()
+                    if (validEmail && validPasswords && validLength) {
+                        onSignUpClick(email.trim(), password)
                     }
                 },
+                enabled = !isLoading,
                 shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
             ) {
-                Text(
-                    text = "Sign Up",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Text(
+                        text = "Sign Up",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(22.dp))
@@ -225,9 +238,9 @@ fun SignUpScreen(
             }
         }
 
-        // Floating Orange Warning Pill (overlays top without pushing any form views)
+        // Floating Warning Pill
         AnimatedVisibility(
-            visible = alertMessage != null,
+            visible = activeError != null,
             enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
             exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
             modifier = Modifier
@@ -259,7 +272,7 @@ fun SignUpScreen(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = alertMessage.orEmpty(),
+                    text = activeError.orEmpty(),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -275,7 +288,7 @@ fun SignUpScreenPreview() {
     SafeTalkAppTheme {
         SignUpScreen(
             onSignInClick = {},
-            onSignUpSuccess = {},
+            onSignUpClick = { _, _ -> },
         )
     }
 }

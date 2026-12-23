@@ -18,12 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,14 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,8 +49,11 @@ import com.fakers.safetalkapp.feature.auth.components.SafeTalkPillTextField
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
+    onLoginClick: (identifier: String, password: String) -> Unit,
     onCreateAccountClick: () -> Unit,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onDismissError: () -> Unit = {},
     onFacebookClick: () -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onInstagramClick: () -> Unit = {},
@@ -67,34 +64,40 @@ fun LoginScreen(
 
     SafeTalkAuthScreenContainer(
         title = "Welcome back.",
-        subtitle = "Log in to your safe space."
+        subtitle = "Log in to your safe space.",
     ) {
         // Username Field
         SafeTalkPillTextField(
-            label = "Username",
+            label = "Username or Email",
             value = username,
-            onValueChange = { username = it },
-            placeholder = "Enter your username",
+            onValueChange = {
+                username = it
+                if (errorMessage != null) onDismissError()
+            },
+            placeholder = "Enter your username or email",
             leadingIcon = Icons.Outlined.Person,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
 
         Text(
-            text = "Use the username you signed up with.",
+            text = "Use the username or email you signed up with.",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, top = 4.dp)
+                .padding(start = 8.dp, top = 4.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Password Field (directly on cream background)
+        // Password Field
         SafeTalkPillTextField(
             label = "Password",
             value = password,
-            onValueChange = { password = it },
+            onValueChange = {
+                password = it
+                if (errorMessage != null) onDismissError()
+            },
             placeholder = "Enter your password",
             leadingIcon = Icons.Outlined.Lock,
             visualTransformation = if (passwordVisible) {
@@ -104,32 +107,56 @@ fun LoginScreen(
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
+                imeAction = ImeAction.Done,
             ),
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     PasswordEyeIcon(
                         isVisible = passwordVisible,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                     )
                 }
-            }
+            },
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
         // Log In Button
         Button(
-            onClick = { onLoginClick() },
+            onClick = {
+                if (username.isNotBlank() && password.isNotBlank()) {
+                    onLoginClick(username.trim(), password)
+                }
+            },
+            enabled = !isLoading,
             shape = RoundedCornerShape(percent = 50),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(48.dp),
         ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            } else {
+                Text(
+                    text = "Log in",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
+        if (errorMessage != null) {
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Log in",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
+                text = errorMessage,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
 
@@ -138,35 +165,35 @@ fun LoginScreen(
         // Social Media Links
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SocialCircleButton(
                 contentDescription = "Log in with Facebook",
-                onClick = onFacebookClick
+                onClick = onFacebookClick,
             ) {
                 Text(
                     text = "f",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
             SocialCircleButton(
                 contentDescription = "Log in with Google",
-                onClick = onGoogleClick
+                onClick = onGoogleClick,
             ) {
                 Text(
                     text = "G",
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
             SocialCircleButton(
                 contentDescription = "Log in with Instagram",
-                onClick = onInstagramClick
+                onClick = onInstagramClick,
             ) {
                 InstagramGlyph(tint = MaterialTheme.colorScheme.onBackground)
             }
@@ -178,7 +205,7 @@ fun LoginScreen(
         Text(
             text = "Pick up the conversation, at your own pace.",
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -187,7 +214,7 @@ fun LoginScreen(
             Text(
                 text = "New to SafeTalk? ",
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = "Create an account",
@@ -196,7 +223,7 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.clickable {
                     onCreateAccountClick()
-                }
+                },
             )
         }
     }
@@ -213,9 +240,9 @@ private fun SocialCircleButton(
         shape = CircleShape,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
         ),
-        modifier = Modifier.size(48.dp)
+        modifier = Modifier.size(48.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             content()
@@ -230,17 +257,17 @@ private fun InstagramGlyph(tint: Color) {
         drawRoundRect(
             color = tint,
             cornerRadius = CornerRadius(4.5.dp.toPx()),
-            style = Stroke(width = stroke)
+            style = Stroke(width = stroke),
         )
         drawCircle(
             color = tint,
             radius = size.minDimension * 0.23f,
-            style = Stroke(width = stroke)
+            style = Stroke(width = stroke),
         )
         drawCircle(
             color = tint,
             radius = 1.2.dp.toPx(),
-            center = Offset(size.width * 0.74f, size.height * 0.26f)
+            center = Offset(size.width * 0.74f, size.height * 0.26f),
         )
     }
 }
@@ -250,8 +277,8 @@ private fun InstagramGlyph(tint: Color) {
 fun LoginScreenPreview() {
     SafeTalkAppTheme {
         LoginScreen(
-            onLoginClick = {},
-            onCreateAccountClick = {}
+            onLoginClick = { _, _ -> },
+            onCreateAccountClick = {},
         )
     }
 }

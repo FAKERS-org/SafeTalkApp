@@ -56,13 +56,14 @@ private const val MAX_POST_CHARS = 300
 
 @Composable
 fun CreateCommunityPostScreen(
+    uiState: CreateCommunityPostViewModel.UiState = CreateCommunityPostViewModel.UiState(),
+    onBodyChange: (String) -> Unit = {},
     onBackClick: () -> Unit,
-    onSaveDraftClick: (String) -> Unit = {},
-    onPostClick: (String) -> Unit = {},
+    onSaveDraftClick: () -> Unit = {},
+    onPostClick: () -> Unit = {},
     onAttachmentSelected: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var postBody by remember { mutableStateOf("") }
     val greenPair = SafeTalkAppTheme.semanticColors.green
     val primaryBrown = MaterialTheme.colorScheme.primary
 
@@ -206,8 +207,8 @@ fun CreateCommunityPostScreen(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         BasicTextField(
-                            value = postBody,
-                            onValueChange = { if (it.length <= MAX_POST_CHARS) postBody = it },
+                            value = uiState.postBody,
+                            onValueChange = { if (it.length <= MAX_POST_CHARS) onBodyChange(it) },
                             textStyle = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -216,7 +217,7 @@ fun CreateCommunityPostScreen(
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
                             decorationBox = { innerTextField ->
                                 Box {
-                                    if (postBody.isEmpty()) {
+                                    if (uiState.postBody.isEmpty()) {
                                         Text(
                                             text = "Share what's on your mind...",
                                             fontSize = 14.sp,
@@ -231,7 +232,7 @@ fun CreateCommunityPostScreen(
                     }
 
                     Text(
-                        text = "${postBody.length}/$MAX_POST_CHARS",
+                        text = "${uiState.postBody.length}/$MAX_POST_CHARS",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -247,7 +248,7 @@ fun CreateCommunityPostScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     OutlinedButton(
-                        onClick = { onSaveDraftClick(postBody) },
+                        onClick = onSaveDraftClick,
                         shape = CircleShape,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         modifier = Modifier
@@ -270,7 +271,7 @@ fun CreateCommunityPostScreen(
                     }
 
                     Button(
-                        onClick = { onPostClick(postBody) },
+                        onClick = onPostClick,
                         shape = CircleShape,
                         modifier = Modifier
                             .weight(1f)

@@ -47,33 +47,17 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun ChatListScreen(
+    uiState: ChatListViewModel.UiState = ChatListViewModel.UiState(
+        activeFriends = InMemoryChatRepository.seedActiveFriends(),
+        threads = InMemoryChatRepository.seedThreads(),
+    ),
+    onSearchQueryChange: (String) -> Unit = {},
     onNewMessageClick: () -> Unit = {},
     onRequestsClick: () -> Unit = {},
     onThreadClick: (ChatThreadItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
-    var searchQuery by remember { mutableStateOf("") }
-
-    val activeFriends = remember {
-        listOf(
-            ActiveFriendItem(id = "1", name = "Erika", isOnline = true),
-            ActiveFriendItem(id = "2", name = "ufo67", isOnline = true),
-            ActiveFriendItem(id = "3", name = "newS", isOnline = true),
-            ActiveFriendItem(id = "4", name = "zara", isOnline = true),
-            ActiveFriendItem(id = "5", name = "You", isOnline = false),
-        )
-    }
-
-    val threads = ChatRepository.threads
-
-    val filteredThreads = remember(searchQuery, threads) {
-        if (searchQuery.isBlank()) threads
-        else threads.filter {
-            it.name.contains(searchQuery, ignoreCase = true) ||
-                    it.lastMessage.contains(searchQuery, ignoreCase = true)
-        }
-    }
 
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -151,8 +135,8 @@ fun ChatListScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
+                        value = uiState.searchQuery,
+                        onValueChange = onSearchQueryChange,
                         singleLine = true,
                         textStyle = TextStyle(
                             fontSize = 14.sp,
@@ -161,7 +145,7 @@ fun ChatListScreen(
                         cursorBrush = SolidColor(semanticColors.forestGreen),
                         decorationBox = { innerTextField ->
                             Box(contentAlignment = Alignment.CenterStart) {
-                                if (searchQuery.isEmpty()) {
+                                if (uiState.searchQuery.isEmpty()) {
                                     Text(
                                         text = "Search your conversations",
                                         fontSize = 13.sp,
@@ -181,7 +165,7 @@ fun ChatListScreen(
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    items(activeFriends, key = { it.id }) { friend ->
+                    items(uiState.activeFriends, key = { it.id }) { friend ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.width(56.dp),
@@ -260,7 +244,7 @@ fun ChatListScreen(
             }
 
             // 5. Conversation Thread Rows
-            items(filteredThreads, key = { it.id }) { thread ->
+            items(uiState.threads, key = { it.id }) { thread ->
                 ChatThreadRow(
                     thread = thread,
                     onClick = { onThreadClick(thread) },

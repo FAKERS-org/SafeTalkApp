@@ -66,19 +66,19 @@ private const val MAX_JOURNAL_CHARS = 500
 
 @Composable
 fun AnonymousSharingScreen(
+    uiState: AnonymousSharingViewModel.UiState = AnonymousSharingViewModel.UiState(),
+    onTopicChange: (String) -> Unit = {},
+    onEmotionSelect: (JournalEmotion) -> Unit = {},
+    onContentChange: (String) -> Unit = {},
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    initialTopic: String = "",
-    onCreateJournalClick: (topic: String, emotion: EmotionItem, content: String) -> Unit,
+    onCreateJournalClick: () -> Unit,
     onShareToggleClick: () -> Unit = {},
-    onAddPhotoClick: () -> Unit = {}
+    onAddPhotoClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val emotionItems = remember(context) { EmotionRepository.getAll(context) }
-
-    var topic by remember { mutableStateOf(initialTopic) }
-    var selectedEmotion by remember { mutableStateOf(emotionItems.first()) }
-    var journalContent by remember { mutableStateOf("") }
+    val selectedIndex = JournalEmotion.entries.indexOf(uiState.selectedEmotion).coerceAtLeast(0)
 
     Column(
         modifier = modifier
@@ -166,8 +166,8 @@ fun AnonymousSharingScreen(
             Spacer(modifier = Modifier.width(12.dp))
 
             BasicTextField(
-                value = topic,
-                onValueChange = { topic = it },
+                value = uiState.topic,
+                onValueChange = onTopicChange,
                 singleLine = true,
                 textStyle = TextStyle(
                     fontSize = 15.sp,
@@ -177,7 +177,7 @@ fun AnonymousSharingScreen(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
                 decorationBox = { innerTextField ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (topic.isEmpty()) {
+                        if (uiState.topic.isEmpty()) {
                             Text(
                                 text = "Topic",
                                 fontSize = 15.sp,
@@ -218,11 +218,12 @@ fun AnonymousSharingScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            emotionItems.forEach { emotion ->
+            emotionItems.forEachIndexed { index, emotion ->
+                val domainEmotion = JournalEmotion.entries.getOrElse(index) { JournalEmotion.VERY_SAD }
                 EmotionFaceItem(
                     emotion = emotion,
-                    isSelected = selectedEmotion == emotion,
-                    onClick = { selectedEmotion = emotion },
+                    isSelected = index == selectedIndex,
+                    onClick = { onEmotionSelect(domainEmotion) },
                 )
             }
         }
@@ -239,10 +240,10 @@ fun AnonymousSharingScreen(
         )
 
         JournalEditorBox(
-            text = journalContent,
+            text = uiState.content,
             onTextChange = { updated ->
                 if (updated.length <= MAX_JOURNAL_CHARS) {
-                    journalContent = updated
+                    onContentChange(updated)
                 }
             },
             onShareClick = onShareToggleClick,
@@ -254,13 +255,7 @@ fun AnonymousSharingScreen(
 
         // Pill Button
         Button(
-            onClick = {
-                onCreateJournalClick(
-                    topic.trim(),
-                    selectedEmotion,
-                    journalContent.trim()
-                )
-            },
+            onClick = onCreateJournalClick,
             shape = CircleShape,
             modifier = Modifier
                 .fillMaxWidth()
@@ -448,7 +443,7 @@ fun AnonymousSharingScreenPreview() {
     SafeTalkAppTheme {
         AnonymousSharingScreen(
             onBackClick = {},
-            onCreateJournalClick = { _, _, _ -> },
+            onCreateJournalClick = {},
         )
     }
 }

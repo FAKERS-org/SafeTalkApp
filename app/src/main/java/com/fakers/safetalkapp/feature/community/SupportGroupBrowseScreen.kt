@@ -48,15 +48,18 @@ import com.fakers.safetalkapp.feature.community.CommunityPostUiModel
 
 @Composable
 fun SupportGroupBrowseScreen(
-    userName: String = "Shinomiya Kaguya",
-    totalPostsCount: Int = 25,
+    uiState: SupportGroupBrowseViewModel.UiState = SupportGroupBrowseViewModel.UiState(
+        userName = "Shinomiya Kaguya",
+        totalPostsCount = 25,
+        posts = InMemoryCommunityPostRepository.seedSupportPosts().filter { it.id.startsWith("support_") },
+    ),
+    onCategorySelected: (String) -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onPostClick: (CommunityPostUiModel) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semantic = SafeTalkAppTheme.semanticColors
     val colorScheme = MaterialTheme.colorScheme
-    var selectedCategory by remember { mutableStateOf("Trending") }
 
     val categories = remember(semantic) {
 
@@ -68,8 +71,6 @@ fun SupportGroupBrowseScreen(
             Triple("Affirmations", semantic.yellow.container, semantic.yellow.main),
         )
     }
-
-    val posts = CommunityPostRepository.posts.filter { it.id.startsWith("support_") }
 
     LazyColumn(
         modifier = modifier
@@ -99,7 +100,7 @@ fun SupportGroupBrowseScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = userName.take(1),
+                            text = uiState.userName.take(1).uppercase(),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -110,7 +111,7 @@ fun SupportGroupBrowseScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = userName,
+                            text = uiState.userName,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -118,7 +119,7 @@ fun SupportGroupBrowseScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "$totalPostsCount Total Posts",
+                                text = "${uiState.totalPostsCount} Total Posts",
                                 fontSize = 12.sp,
                                 color = Color.White.copy(alpha = 0.8f),
                             )
@@ -189,7 +190,7 @@ fun SupportGroupBrowseScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(categories) { (label, bgColor, textColor) ->
-                        val isSelected = selectedCategory == label
+                        val isSelected = uiState.selectedCategory == label
                         Text(
                             text = label,
                             fontSize = 13.sp,
@@ -205,7 +206,7 @@ fun SupportGroupBrowseScreen(
                                         Modifier
                                     }
                                 )
-                                .clickable { selectedCategory = label }
+                                .clickable { onCategorySelected(label) }
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
@@ -216,7 +217,7 @@ fun SupportGroupBrowseScreen(
         }
 
         // 3. Community posts
-        items(posts, key = { it.id }) { post ->
+        items(uiState.posts, key = { it.id }) { post ->
             CommunityPostCard(
                 post = post,
                 onPostClick = { onPostClick(post) },

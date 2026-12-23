@@ -178,7 +178,7 @@ fun CommunityPostDetailScreen(
 fun CommunityPostDetailScreenPreview() {
     SafeTalkAppTheme {
         CommunityPostDetailScreen(
-            post = CommunityPostRepository.posts.first(),
+            post = InMemoryCommunityPostRepository.seedSupportPosts().first(),
             onBackClick = {},
         )
     }

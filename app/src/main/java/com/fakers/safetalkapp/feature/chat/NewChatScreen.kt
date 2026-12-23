@@ -48,21 +48,14 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun NewChatScreen(
+    uiState: NewChatViewModel.UiState = NewChatViewModel.UiState(
+        peerListeners = InMemoryChatRepository.seedPeerListeners(),
+    ),
+    onSearchQueryChange: (String) -> Unit = {},
     onBackClick: () -> Unit = {},
     onPeerSelectClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-
-    val peerListeners = remember {
-        listOf(
-            PeerListenerItem(id = "thread_1", name = "Erika", role = "Active Listener", isOnline = true),
-            PeerListenerItem(id = "thread_2", name = "ufo67", role = "Support Group Buddy", isOnline = true),
-            PeerListenerItem(id = "thread_3", name = "newS", role = "Peer Mentor", isOnline = false),
-            PeerListenerItem(id = "thread_4", name = "zara", role = "Mindfulness Guide", isOnline = true),
-        )
-    }
-
     val semantic = SafeTalkAppTheme.semanticColors
 
     Column(
@@ -105,8 +98,8 @@ fun NewChatScreen(
         ) {
             item {
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = uiState.searchQuery,
+                    onValueChange = onSearchQueryChange,
                     placeholder = { Text("Search anonymous peer listeners...", fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
@@ -138,7 +131,7 @@ fun NewChatScreen(
                 )
             }
 
-            items(peerListeners, key = { it.id }) { peer ->
+            items(uiState.peerListeners, key = { it.id }) { peer ->
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(20.dp),
@@ -220,13 +213,6 @@ fun NewChatScreen(
         }
     }
 }
-
-private data class PeerListenerItem(
-    val id: String,
-    val name: String,
-    val role: String,
-    val isOnline: Boolean,
-)
 
 @Preview
 @Composable

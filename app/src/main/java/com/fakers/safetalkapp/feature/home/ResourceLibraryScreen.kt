@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -50,50 +51,16 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun ResourceLibraryScreen(
+    uiState: ResourceLibraryViewModel.UiState = ResourceLibraryViewModel.UiState(
+        articles = InMemoryArticleRepository.seedArticles().map { it.toSummaryItem() },
+    ),
+    onSearchQueryChange: (String) -> Unit = {},
+    onCategorySelected: (String) -> Unit = {},
+    onBookmarkToggle: (String) -> Unit = {},
     onBackClick: () -> Unit = {},
     onArticleClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
-
-    val categories = remember {
-        listOf("All", "Mental Health", "Anxiety", "Meditation", "Self-Care", "Sleep")
-    }
-
-    val articles = remember {
-        listOf(
-            MindfulArticleItem(
-                id = "1",
-                category = "MENTAL HEALTH",
-                title = "Small Steps to Better Mental Health",
-                likesCount = "987 LIKES",
-                viewsCount = "5K VIEWS",
-            ),
-            MindfulArticleItem(
-                id = "2",
-                category = "ANXIETY",
-                title = "The Importance of Daily Well-Being",
-                likesCount = "1515 LIKES",
-                viewsCount = "8.2K VIEWS",
-            ),
-            MindfulArticleItem(
-                id = "3",
-                category = "MEDITATION",
-                title = "Mindful Breathing Techniques for Stress",
-                likesCount = "2.1K LIKES",
-                viewsCount = "12K VIEWS",
-            ),
-            MindfulArticleItem(
-                id = "4",
-                category = "SELF-CARE",
-                title = "Overcoming Burnout: A Practical Guide",
-                likesCount = "3.4K LIKES",
-                viewsCount = "19K VIEWS",
-            ),
-        )
-    }
-
     val semantic = SafeTalkAppTheme.semanticColors
 
     Column(
@@ -136,8 +103,8 @@ fun ResourceLibraryScreen(
             // Search Input
             item {
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = uiState.searchQuery,
+                    onValueChange = onSearchQueryChange,
                     placeholder = { Text("Search resources & articles...", fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
@@ -165,8 +132,8 @@ fun ResourceLibraryScreen(
                     contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(categories) { category ->
-                        val isSelected = category == selectedCategory
+                    items(uiState.categories) { category ->
+                        val isSelected = category == uiState.selectedCategory
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
@@ -174,7 +141,7 @@ fun ResourceLibraryScreen(
                                     if (isSelected) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surface
                                 )
-                                .clickable { selectedCategory = category }
+                                .clickable { onCategorySelected(category) }
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                         ) {
                             Text(
@@ -251,7 +218,7 @@ fun ResourceLibraryScreen(
             }
 
             // Articles List
-            items(articles, key = { it.id }) { article ->
+            items(uiState.articles, key = { it.id }) { article ->
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(20.dp),
@@ -303,11 +270,11 @@ fun ResourceLibraryScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = {}) {
+                        IconButton(onClick = { onBookmarkToggle(article.id) }) {
                             Icon(
-                                imageVector = Icons.Outlined.BookmarkBorder,
+                                imageVector = if (article.isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
                                 contentDescription = "Bookmark",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

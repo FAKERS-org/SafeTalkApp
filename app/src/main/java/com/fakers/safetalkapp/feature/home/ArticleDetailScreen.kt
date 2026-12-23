@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -28,10 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,14 +40,15 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun ArticleDetailScreen(
-    articleId: String = "1",
+    uiState: ArticleDetailViewModel.UiState = ArticleDetailViewModel.UiState(
+        article = InMemoryArticleRepository.seedArticles().first(),
+    ),
+    onToggleLike: () -> Unit = {},
+    onToggleBookmark: () -> Unit = {},
     onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var isLiked by remember { mutableStateOf(false) }
-    var likesCount by remember { mutableStateOf(987) }
-    var isBookmarked by remember { mutableStateOf(false) }
-
+    val article = uiState.article ?: InMemoryArticleRepository.seedArticles().first()
     val semantic = SafeTalkAppTheme.semanticColors
 
     Column(
@@ -84,11 +82,11 @@ fun ArticleDetailScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Row {
-                    IconButton(onClick = { isBookmarked = !isBookmarked }) {
+                    IconButton(onClick = onToggleBookmark) {
                         Icon(
-                            imageVector = Icons.Outlined.BookmarkBorder,
+                            imageVector = if (article.isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
                             contentDescription = "Save",
-                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (article.isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = {}) {
@@ -116,7 +114,7 @@ fun ArticleDetailScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
-                    text = "MENTAL HEALTH",
+                    text = article.category,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = semantic.green.main,
@@ -127,7 +125,7 @@ fun ArticleDetailScreen(
 
             // Title
             Text(
-                text = "Small Steps to Better Mental Health in Everyday Life",
+                text = article.fullTitle,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -148,7 +146,7 @@ fun ArticleDetailScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "ST",
+                        text = article.authorInitials,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = semantic.purple.main,
@@ -157,13 +155,13 @@ fun ArticleDetailScreen(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "SafeTalk Mindful Team",
+                        text = article.authorName,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "Published on Jan 18, 2026 • 5 min read",
+                        text = article.publishedLabel,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -181,59 +179,29 @@ fun ArticleDetailScreen(
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "Taking care of your mental health doesn't always require grand gestures or radical lifestyle overhauls. Small, consistent daily practices can build deep resilience and peace over time.",
+                        text = article.intro,
                         fontSize = 15.sp,
                         lineHeight = 24.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    article.sections.forEach { section ->
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                    Text(
-                        text = "1. Practice Conscious Breathing",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "When feeling overwhelmed, take three slow, deep breaths. Inhale through your nose for 4 seconds, hold for 4 seconds, and exhale slowly for 6 seconds.",
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "2. Express Daily Gratitude",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Write down one thing you are grateful for each morning. Shifting your focus toward small positive moments rewire your mind for optimism and calmer reflections.",
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "3. Connect Anonymously & Support Others",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Sharing your thoughts without fear of judgment helps release emotional tension. Remember that you are never alone on your healing journey.",
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                        Text(
+                            text = section.heading,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = section.body,
+                            fontSize = 14.sp,
+                            lineHeight = 22.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
@@ -259,21 +227,16 @@ fun ArticleDetailScreen(
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    IconButton(
-                        onClick = {
-                            isLiked = !isLiked
-                            likesCount += if (isLiked) 1 else -1
-                        }
-                    ) {
+                    IconButton(onClick = onToggleLike) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = if (isLiked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+                                imageVector = if (article.isLiked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
                                 contentDescription = "Like",
-                                tint = if (isLiked) semantic.orange.main else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (article.isLiked) semantic.orange.main else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "$likesCount",
+                                text = "${article.likesCount}",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,

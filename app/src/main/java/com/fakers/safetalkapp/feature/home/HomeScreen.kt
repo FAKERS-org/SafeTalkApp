@@ -81,16 +81,19 @@ import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
-    userName: String = "Tina",
-    dateText: String = "Fri, 18 Jan 2026",
-    unreadNotificationsCount: Int = 8,
+    uiState: HomeViewModel.UiState = HomeViewModel.UiState(
+        userName = "Tina",
+        dateText = "Fri, 18 Jan 2026",
+        unreadNotificationsCount = 8,
+        articles = InMemoryArticleRepository.seedArticles().take(2).map { it.toSummaryItem() },
+    ),
+    onSearchQueryChange: (String) -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onDashboardFeatureClick: (String) -> Unit = {},
     onSeeAllArticlesClick: () -> Unit = {},
     onArticleClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var searchQuery by remember { mutableStateOf("") }
     val density = LocalDensity.current
     val maxCollapsePx = with(density) { 105.dp.toPx() }
     var collapseOffsetPx by remember { mutableFloatStateOf(0f) }
@@ -159,25 +162,6 @@ fun HomeScreen(
         )
     }
 
-    val sampleArticles = remember {
-        listOf(
-            MindfulArticleItem(
-                id = "1",
-                category = "MENTAL HEALTH",
-                title = "Small Steps to Better Mental Health",
-                likesCount = "987 LIKES",
-                viewsCount = "5K VIEWS",
-            ),
-            MindfulArticleItem(
-                id = "2",
-                category = "MENTAL HEALTH",
-                title = "The Importance of Daily Well-Being",
-                likesCount = "1515 LIKES",
-                viewsCount = "8.2K VIEWS",
-            ),
-        )
-    }
-
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -186,11 +170,11 @@ fun HomeScreen(
         topBar = {
             // Sticky Collapsing White Curved Top Header Card
             HomeTopHeader(
-                userName = userName,
-                dateText = dateText,
-                unreadCount = unreadNotificationsCount,
-                searchQuery = searchQuery,
-                onSearchQueryChange = { searchQuery = it },
+                userName = uiState.userName,
+                dateText = uiState.dateText,
+                unreadCount = uiState.unreadNotificationsCount,
+                searchQuery = uiState.searchQuery,
+                onSearchQueryChange = onSearchQueryChange,
                 onNotificationClick = onNotificationClick,
                 collapseProgress = collapseProgress,
             )
@@ -270,7 +254,7 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                items(sampleArticles, key = { it.id }) { article ->
+                items(uiState.articles, key = { it.id }) { article ->
                     HomeArticleCard(
                         article = article,
                         onClick = { onArticleClick(article.id) },

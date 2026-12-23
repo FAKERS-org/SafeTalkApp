@@ -50,81 +50,19 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
 
 @Composable
 fun NotificationsScreen(
+    uiState: NotificationsViewModel.UiState = NotificationsViewModel.UiState(
+        unreadCount = InMemoryNotificationRepository.seedNotifications().count { it.isUnread },
+        todayItems = InMemoryNotificationRepository.seedNotifications().filter { it.section == NotificationSection.TODAY },
+        yesterdayItems = InMemoryNotificationRepository.seedNotifications().filter { it.section == NotificationSection.YESTERDAY },
+    ),
+    onFilterSelected: (NotificationFilter) -> Unit = {},
+    onMarkAllAsRead: () -> Unit = {},
+    onFollowToggle: (String) -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onNotificationClick: (CircleNotificationItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
-    var selectedFilter by remember { mutableStateOf(NotificationFilter.ALL) }
-
-    val notifications = remember {
-        mutableStateListOf(
-            CircleNotificationItem(
-                id = "1",
-                actorName = "Erika and 12 others",
-                message = "liked your post.",
-                timeAgo = "2 min ago",
-                section = NotificationSection.TODAY,
-                category = NotificationFilter.ALL,
-                actionType = NotificationActionType.POST_THUMBNAIL,
-                isUnread = true,
-            ),
-            CircleNotificationItem(
-                id = "2",
-                actorName = "ufo67",
-                message = "commented: \"This is so us!\"",
-                timeAgo = "18 min ago",
-                section = NotificationSection.TODAY,
-                category = NotificationFilter.MENTIONS,
-                actionType = NotificationActionType.UNREAD_DOT,
-                isUnread = true,
-            ),
-            CircleNotificationItem(
-                id = "3",
-                actorName = "newS",
-                message = "started following you.",
-                timeAgo = "42 min ago",
-                section = NotificationSection.TODAY,
-                category = NotificationFilter.REQUESTS,
-                actionType = NotificationActionType.FOLLOW_BUTTON,
-                isUnread = true,
-                isFollowing = false,
-            ),
-            CircleNotificationItem(
-                id = "4",
-                actorName = "zara",
-                message = "mentioned you in a comment.",
-                timeAgo = "Yesterday · 4:32 PM",
-                section = NotificationSection.YESTERDAY,
-                category = NotificationFilter.MENTIONS,
-                actionType = NotificationActionType.POST_THUMBNAIL,
-                isUnread = false,
-            ),
-            CircleNotificationItem(
-                id = "5",
-                actorName = "Erika",
-                message = "reacted to your story.",
-                timeAgo = "Yesterday · 11:08 AM",
-                section = NotificationSection.YESTERDAY,
-                category = NotificationFilter.ALL,
-                actionType = NotificationActionType.NONE,
-                isUnread = false,
-            ),
-        )
-    }
-
-    val unreadCount = notifications.count { it.isUnread }
-
-    val filteredItems = remember(selectedFilter, notifications.toList()) {
-        when (selectedFilter) {
-            NotificationFilter.ALL -> notifications.toList()
-            NotificationFilter.MENTIONS -> notifications.filter { it.category == NotificationFilter.MENTIONS }
-            NotificationFilter.REQUESTS -> notifications.filter { it.category == NotificationFilter.REQUESTS }
-        }
-    }
-
-    val todayItems = filteredItems.filter { it.section == NotificationSection.TODAY }
-    val yesterdayItems = filteredItems.filter { it.section == NotificationSection.YESTERDAY }
 
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -151,9 +89,9 @@ fun NotificationsScreen(
                     modifier = Modifier.padding(vertical = 4.dp),
                 ) {
                     NotificationFilter.entries.forEach { filter ->
-                        val isSelected = selectedFilter == filter
-                        val chipLabel = if (filter == NotificationFilter.ALL && unreadCount > 0) {
-                            "${filter.label}  $unreadCount"
+                        val isSelected = uiState.selectedFilter == filter
+                        val chipLabel = if (filter == NotificationFilter.ALL && uiState.unreadCount > 0) {
+                            "${filter.label}  ${uiState.unreadCount}"
                         } else {
                             filter.label
                         }
@@ -174,7 +112,7 @@ fun NotificationsScreen(
                                     },
                                     shape = CircleShape,
                                 )
-                                .clickable { selectedFilter = filter }
+                                .clickable { onFilterSelected(filter) }
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -190,7 +128,7 @@ fun NotificationsScreen(
             }
 
             // 3. "Today" Section Header + "Mark all as read"
-            if (todayItems.isNotEmpty()) {
+            if (uiState.todayItems.isNotEmpty()) {
                 item {
                     Row(
                         modifier = Modifier
@@ -211,42 +149,22 @@ fun NotificationsScreen(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = semanticColors.forestGreen,
-                            modifier = Modifier.clickable {
-                                for (i in notifications.indices) {
-                                    if (notifications[i].isUnread) {
-                                        notifications[i] = notifications[i].copy(isUnread = false)
-                                    }
-                                }
-                            },
+                            modifier = Modifier.clickable { onMarkAllAsRead() },
                         )
                     }
                 }
 
-                items(todayItems, key = { it.id }) { item ->
+                items(uiState.todayItems, key = { it.id }) { item ->
                     NotificationActivityCard(
                         item = item,
-                        onClick = {
-                            val idx = notifications.indexOfFirst { it.id == item.id }
-                            if (idx != -1 && notifications[idx].isUnread) {
-                                notifications[idx] = notifications[idx].copy(isUnread = false)
-                            }
-                            onNotificationClick(item)
-                        },
-                        onFollowToggle = {
-                            val idx = notifications.indexOfFirst { it.id == item.id }
-                            if (idx != -1) {
-                                notifications[idx] = notifications[idx].copy(
-                                    isFollowing = !notifications[idx].isFollowing,
-                                    isUnread = false,
-                                )
-                            }
-                        },
+                        onClick = { onNotificationClick(item) },
+                        onFollowToggle = { onFollowToggle(item.id) },
                     )
                 }
             }
 
             // 4. "Yesterday" Section Header + Cards
-            if (yesterdayItems.isNotEmpty()) {
+            if (uiState.yesterdayItems.isNotEmpty()) {
                 item {
                     Text(
                         text = "Yesterday",
@@ -257,11 +175,11 @@ fun NotificationsScreen(
                     )
                 }
 
-                items(yesterdayItems, key = { it.id }) { item ->
+                items(uiState.yesterdayItems, key = { it.id }) { item ->
                     NotificationActivityCard(
                         item = item,
                         onClick = { onNotificationClick(item) },
-                        onFollowToggle = {},
+                        onFollowToggle = { onFollowToggle(item.id) },
                     )
                 }
             }

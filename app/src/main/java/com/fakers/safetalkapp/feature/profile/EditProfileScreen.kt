@@ -45,15 +45,16 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun EditProfileScreen(
-    initialNickname: String = "Erika",
-    initialBio: String = "Always listening and sharing mindfulness.",
+    uiState: EditProfileViewModel.UiState = EditProfileViewModel.UiState(
+        nickname = "Erika",
+        bio = "Always listening and sharing mindfulness.",
+    ),
+    onNicknameChange: (String) -> Unit = {},
+    onBioChange: (String) -> Unit = {},
     onBackClick: () -> Unit = {},
-    onSaveClick: (String, String) -> Unit = { _, _ -> },
+    onSaveClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var nickname by remember { mutableStateOf(initialNickname) }
-    var bio by remember { mutableStateOf(initialBio) }
-
     val semantic = SafeTalkAppTheme.semanticColors
 
     Column(
@@ -110,7 +111,7 @@ fun EditProfileScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = nickname.take(1).uppercase(),
+                        text = uiState.nickname.take(1).uppercase(),
                         fontSize = 36.sp,
                         fontWeight = FontWeight.Bold,
                         color = semantic.orange.main,
@@ -152,8 +153,8 @@ fun EditProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
-                        value = nickname,
-                        onValueChange = { nickname = it },
+                        value = uiState.nickname,
+                        onValueChange = onNicknameChange,
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -173,8 +174,8 @@ fun EditProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
-                        value = bio,
-                        onValueChange = { bio = it },
+                        value = uiState.bio,
+                        onValueChange = onBioChange,
                         minLines = 3,
                         maxLines = 5,
                         shape = RoundedCornerShape(16.dp),
@@ -191,7 +192,8 @@ fun EditProfileScreen(
 
             // Save Button
             Button(
-                onClick = { onSaveClick(nickname, bio) },
+                onClick = onSaveClick,
+                enabled = !uiState.isSaving,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary,

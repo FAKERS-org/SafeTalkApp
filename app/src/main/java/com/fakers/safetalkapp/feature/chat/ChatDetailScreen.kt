@@ -60,47 +60,19 @@ import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
 @Composable
 fun ChatDetailScreen(
-    friendName: String = "Erika",
-    statusText: String = "Online now",
+    uiState: ChatDetailViewModel.UiState = ChatDetailViewModel.UiState(
+        friendName = "Erika",
+        statusText = "Online now",
+        messages = InMemoryChatRepository.seedMessagesByThread()["1"].orEmpty(),
+    ),
+    onDraftChange: (String) -> Unit = {},
+    onSendClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
     onCallClick: () -> Unit = {},
     onInfoClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
-    var messageDraft by remember { mutableStateOf("") }
-
-    val messages = remember {
-        mutableStateListOf(
-            ChatMessageItem(
-                id = "m1",
-                text = "Hey! How's your little troublemaker doing?",
-                timestamp = "9:32",
-                isFromMe = false,
-            ),
-            ChatMessageItem(
-                id = "m2",
-                text = "Currently taking his fifth nap. A very busy morning. 😴",
-                timestamp = "9:33",
-                isFromMe = true,
-                isRead = true,
-            ),
-            ChatMessageItem(
-                id = "m3",
-                text = "Same energy over here 😂",
-                timestamp = "9:34",
-                isFromMe = false,
-                hasPhotoAttachment = true,
-            ),
-            ChatMessageItem(
-                id = "m4",
-                text = "That face! Sending this to the cat club immediately. 💚",
-                timestamp = "9:35",
-                isFromMe = true,
-                isRead = true,
-            ),
-        )
-    }
 
     Scaffold(
         modifier = modifier
@@ -109,8 +81,8 @@ fun ChatDetailScreen(
         containerColor = Color.Transparent,
         topBar = {
             ChatDetailTopBar(
-                friendName = friendName,
-                statusText = statusText,
+                friendName = uiState.friendName,
+                statusText = uiState.statusText,
                 onBackClick = onBackClick,
                 onCallClick = onCallClick,
                 onInfoClick = onInfoClick,
@@ -118,24 +90,10 @@ fun ChatDetailScreen(
         },
         bottomBar = {
             ChatComposerBar(
-                value = messageDraft,
-                onValueChange = { messageDraft = it },
-                placeholder = "Message $friendName..",
-                onSendClick = {
-                    val trimmed = messageDraft.trim()
-                    if (trimmed.isNotEmpty()) {
-                        messages.add(
-                            ChatMessageItem(
-                                id = "m_${messages.size + 1}",
-                                text = trimmed,
-                                timestamp = "Now",
-                                isFromMe = true,
-                                isRead = false,
-                            )
-                        )
-                        messageDraft = ""
-                    }
-                },
+                value = uiState.messageDraft,
+                onValueChange = onDraftChange,
+                placeholder = "Message ${uiState.friendName}..",
+                onSendClick = onSendClick,
             )
         },
     ) { innerPadding ->
@@ -180,7 +138,7 @@ fun ChatDetailScreen(
             }
 
             // Chat Bubbles
-            items(messages, key = { it.id }) { msg ->
+            items(uiState.messages, key = { it.id }) { msg ->
                 ChatBubbleItem(message = msg)
             }
         }
