@@ -41,6 +41,27 @@ val LightSemanticColors = SafeTalkSemanticColors(
     softSageBubble = SoftSageBubble,
 )
 
+val DarkSemanticColors = SafeTalkSemanticColors(
+    green = SemanticColorPair(
+        main = Color(0xFFB4C982),
+        container = Color(0xFF2B3322),
+    ),
+    purple = SemanticColorPair(
+        main = Color(0xFFB3A4F5),
+        container = Color(0xFF2D2740),
+    ),
+    orange = SemanticColorPair(
+        main = Color(0xFFFF9B6E),
+        container = Color(0xFF3C261D),
+    ),
+    yellow = SemanticColorPair(
+        main = Color(0xFFFFDA6B),
+        container = Color(0xFF38301B),
+    ),
+    forestGreen = Color(0xFFA7C77A),
+    softSageBubble = Color(0xFF2A3224),
+)
+
 val LocalSemanticColors = staticCompositionLocalOf {
     SafeTalkSemanticColors(
         green = SemanticColorPair(Color.Unspecified, Color.Unspecified),

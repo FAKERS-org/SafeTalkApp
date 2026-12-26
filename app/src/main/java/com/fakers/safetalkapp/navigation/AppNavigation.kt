@@ -1,9 +1,11 @@
 package com.fakers.safetalkapp.navigation
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -42,6 +44,8 @@ import com.fakers.safetalkapp.feature.home.ResourceLibraryScreen
 import com.fakers.safetalkapp.feature.home.ResourceLibraryViewModel
 import com.fakers.safetalkapp.feature.journal.AnonymousSharingScreen
 import com.fakers.safetalkapp.feature.journal.AnonymousSharingViewModel
+import com.fakers.safetalkapp.feature.journal.JournalHistoryScreen
+import com.fakers.safetalkapp.feature.journal.JournalHistoryViewModel
 import com.fakers.safetalkapp.feature.notifications.NotificationsScreen
 import com.fakers.safetalkapp.feature.notifications.NotificationsViewModel
 import com.fakers.safetalkapp.feature.profile.EditProfileScreen
@@ -49,6 +53,7 @@ import com.fakers.safetalkapp.feature.profile.EditProfileViewModel
 import com.fakers.safetalkapp.feature.profile.ProfileScreen
 import com.fakers.safetalkapp.feature.profile.ProfileViewModel
 import com.fakers.safetalkapp.feature.profile.SettingsScreen
+import com.fakers.safetalkapp.feature.profile.SettingsViewModel
 import com.fakers.safetalkapp.feature.splash.SplashScreen
 import kotlin.reflect.KClass
 
@@ -181,6 +186,14 @@ fun AppNavigation(
                         onNewMessageClick = {
                             navController.navigate(AppRoute.Feature.NewChat)
                         },
+                        onRequestsClick = {
+                            navController.navigate(AppRoute.MainTab.Notifications)
+                        },
+                        onActiveFriendClick = { friend ->
+                            if (!friend.name.equals("You", ignoreCase = true)) {
+                                navController.navigate(AppRoute.Feature.ChatDetail(friend.id))
+                            }
+                        },
                         onThreadClick = { thread ->
                             navController.navigate(AppRoute.Feature.ChatDetail(thread.id))
                         },
@@ -226,6 +239,21 @@ fun AppNavigation(
                         onEditProfileClick = {
                             navController.navigate(AppRoute.Feature.EditProfile)
                         },
+                        onViewAllMomentsClick = {
+                            navController.navigate(AppRoute.Feature.ResourceLibrary)
+                        },
+                        onMomentClick = {
+                            navController.navigate(AppRoute.Feature.ResourceLibrary)
+                        },
+                        onJournalsClick = {
+                            navController.navigate(AppRoute.Feature.JournalHistory)
+                        },
+                        onSavedActivityClick = {
+                            navController.navigate(AppRoute.Feature.ResourceLibrary)
+                        },
+                        onPrivacySafetyClick = {
+                            navController.navigate(AppRoute.Feature.Settings)
+                        },
                         onLogoutClick = {
                             sessionViewModel.signOut()
                         },
@@ -270,9 +298,32 @@ fun AppNavigation(
                 },
                 onCreateJournalClick = {
                     journalViewModel.submitJournal {
-                        navController.popBackStack()
+                        navController.navigate(AppRoute.Feature.JournalHistory) {
+                            popUpTo<AppRoute.Feature.CreateJournal> { inclusive = true }
+                        }
                     }
                 },
+                onViewHistoryClick = {
+                    navController.navigate(AppRoute.Feature.JournalHistory)
+                },
+            )
+        }
+
+        composable<AppRoute.Feature.JournalHistory> {
+            val historyViewModel: JournalHistoryViewModel = viewModel(
+                factory = JournalHistoryViewModel.Factory,
+            )
+            val uiState by historyViewModel.uiState.collectAsStateWithLifecycle()
+
+            JournalHistoryScreen(
+                uiState = uiState,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNewJournalClick = {
+                    navController.navigate(AppRoute.Feature.CreateJournal())
+                },
+                onDeleteEntry = historyViewModel::onDeleteEntry,
             )
         }
 
@@ -285,9 +336,19 @@ fun AppNavigation(
             SupportGroupBrowseScreen(
                 uiState = uiState,
                 onCategorySelected = browseViewModel::onCategorySelected,
+                onBackClick = {
+                    navController.popBackStack()
+                },
                 onNotificationClick = {
                     navController.navigate(AppRoute.MainTab.Notifications)
                 },
+                onCommunityFeedClick = {
+                    navController.navigate(AppRoute.Feature.CommunityWelcome)
+                },
+                onNewPostClick = {
+                    navController.navigate(AppRoute.Feature.CreateCommunityPost)
+                },
+                onLikeToggle = browseViewModel::onLikeToggle,
                 onPostClick = { post ->
                     navController.navigate(AppRoute.Feature.CommunityPostDetail(post.id))
                 },
@@ -297,17 +358,23 @@ fun AppNavigation(
         composable<AppRoute.Feature.CommunityWelcome> {
             CommunityWelcomeScreen(
                 onStartPostingClick = {
-                    navController.navigate(AppRoute.Feature.CommunityFeed)
+                    navController.navigate(AppRoute.Feature.CommunityFeed) {
+                        popUpTo<AppRoute.Feature.CommunityWelcome> { inclusive = true }
+                    }
                 },
             )
         }
 
         composable<AppRoute.Feature.CommunityFeed> {
+            val context = LocalContext.current
             val communityViewModel: CommunityViewModel = viewModel(factory = CommunityViewModel.Factory)
             val uiState by communityViewModel.uiState.collectAsStateWithLifecycle()
 
             CommunityScreen(
                 uiState = uiState,
+                onBackClick = {
+                    navController.popBackStack()
+                },
                 onNewPostClick = {
                     navController.navigate(AppRoute.Feature.CreateCommunityPost)
                 },
@@ -318,6 +385,13 @@ fun AppNavigation(
                 onBookmarkToggle = communityViewModel::onBookmarkToggle,
                 onCommentClick = { post ->
                     navController.navigate(AppRoute.Feature.CommunityPostDetail(post.id))
+                },
+                onShareClick = { post ->
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "${post.authorName} on SafeTalk: ${post.caption}")
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share post"))
                 },
             )
         }
@@ -365,6 +439,11 @@ fun AppNavigation(
                 is CommunityPostDetailViewModel.UiState.Loaded -> {
                     CommunityPostDetailScreen(
                         post = state.post,
+                        comments = state.comments,
+                        commentDraft = state.commentDraft,
+                        onCommentDraftChange = detailViewModel::onCommentDraftChange,
+                        onSendComment = detailViewModel::onSendComment,
+                        onLikeToggle = detailViewModel::onLikeToggle,
                         onBackClick = {
                             navController.popBackStack()
                         },
@@ -422,7 +501,14 @@ fun AppNavigation(
         }
 
         composable<AppRoute.Feature.Settings> {
+            val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+            val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+
             SettingsScreen(
+                uiState = uiState,
+                onNotificationsToggle = settingsViewModel::onNotificationsToggle,
+                onDarkModeToggle = settingsViewModel::onDarkModeToggle,
+                onAnonymousByDefaultToggle = settingsViewModel::onAnonymousByDefaultToggle,
                 onBackClick = {
                     navController.popBackStack()
                 },

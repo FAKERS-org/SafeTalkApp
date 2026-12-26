@@ -33,4 +33,12 @@ data class CommunityPostUiModel(
     val extraPhotoCount: Int = 0,
     val likesCount: Int = 0,
     val commentsCount: Int = 0,
+    val isLiked: Boolean = false,
+)
+
+data class CommunityComment(
+    val id: String,
+    val authorName: String,
+    val body: String,
+    val timeAgo: String,
 )

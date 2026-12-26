@@ -3,7 +3,9 @@ package com.fakers.safetalkapp.feature.journal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -46,5 +48,25 @@ class JournalMvvmTest {
         assertEquals("Gratitude", latest.topic)
         assertEquals(JournalEmotion.HAPPY, latest.emotion)
         assertEquals("Had a calm tea break.", latest.content)
+    }
+
+    @Test
+    fun journalHistoryViewModelDisplaysAndDeletesEntries() = runTest {
+        val repo = InMemoryJournalRepository()
+        val historyViewModel = JournalHistoryViewModel(repo)
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            historyViewModel.uiState.collect {}
+        }
+        advanceUntilIdle()
+
+        val initialCount = historyViewModel.uiState.value.entries.size
+        val firstId = historyViewModel.uiState.value.entries.first().id
+
+        historyViewModel.onDeleteEntry(firstId)
+        advanceUntilIdle()
+
+        assertEquals(initialCount - 1, historyViewModel.uiState.value.entries.size)
+        assertTrue(historyViewModel.uiState.value.entries.none { it.id == firstId })
     }
 }

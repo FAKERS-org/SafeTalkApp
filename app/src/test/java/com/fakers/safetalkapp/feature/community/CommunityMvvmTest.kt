@@ -56,7 +56,7 @@ class CommunityMvvmTest {
         assertEquals("Tina", created.authorName)
         assertEquals("Feeling grateful today!", created.caption)
 
-        val detailViewModel = CommunityPostDetailViewModel(created.id, communityRepo)
+        val detailViewModel = CommunityPostDetailViewModel(created.id, communityRepo, sessionRepo)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             detailViewModel.uiState.collect {}
         }
@@ -65,6 +65,19 @@ class CommunityMvvmTest {
         val detailState = detailViewModel.uiState.value
         assertTrue(detailState is CommunityPostDetailViewModel.UiState.Loaded)
         assertEquals("Feeling grateful today!", (detailState as CommunityPostDetailViewModel.UiState.Loaded).post.bodyText)
+
+        detailViewModel.onLikeToggle()
+        detailViewModel.onCommentDraftChange("So glad to hear that!")
+        detailViewModel.onSendComment()
+        advanceUntilIdle()
+
+        val updatedState = detailViewModel.uiState.value as CommunityPostDetailViewModel.UiState.Loaded
+        assertTrue(updatedState.post.isLiked)
+        assertEquals(1, updatedState.post.likesCount)
+        assertEquals(1, updatedState.comments.size)
+        assertEquals("Tina", updatedState.comments.first().authorName)
+        assertEquals("So glad to hear that!", updatedState.comments.first().body)
+        assertEquals("", updatedState.commentDraft)
     }
 
     @Test

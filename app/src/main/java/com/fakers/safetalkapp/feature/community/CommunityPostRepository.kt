@@ -17,9 +17,12 @@ interface CommunityPostRepository {
     val draft: Flow<String>
 
     fun observePost(postId: String): Flow<CommunityPostUiModel?>
+    fun observeComments(postId: String): Flow<List<CommunityComment>>
 
     suspend fun toggleFeedPostLike(postId: String)
     suspend fun toggleFeedPostBookmark(postId: String)
+    suspend fun toggleSupportPostLike(postId: String)
+    suspend fun addComment(postId: String, authorName: String, body: String)
     suspend fun createPost(authorName: String, body: String, moodTag: String = "Just vent")
     suspend fun saveDraft(body: String)
 }
@@ -29,6 +32,7 @@ class InMemoryCommunityPostRepository : CommunityPostRepository {
     private val _stories = MutableStateFlow(seedStories())
     private val _feedPosts = MutableStateFlow(seedFeedPosts())
     private val _supportPosts = MutableStateFlow(seedSupportPosts())
+    private val _commentsByPost = MutableStateFlow(seedComments())
     private val _draft = MutableStateFlow("")
 
     override val stories: Flow<List<StoryItem>> = _stories.asStateFlow()
@@ -40,6 +44,11 @@ class InMemoryCommunityPostRepository : CommunityPostRepository {
         combine(_supportPosts, _feedPosts) { support, feed ->
             support.firstOrNull { it.id == postId }
                 ?: feed.firstOrNull { it.id == postId }?.toDetailUiModel()
+        }
+
+    override fun observeComments(postId: String): Flow<List<CommunityComment>> =
+        combine(_commentsByPost, _supportPosts) { map, _ ->
+            map[postId].orEmpty()
         }
 
     override suspend fun toggleFeedPostLike(postId: String) {
@@ -54,6 +63,57 @@ class InMemoryCommunityPostRepository : CommunityPostRepository {
         _feedPosts.update { posts ->
             posts.map { post ->
                 if (post.id == postId) post.copy(isBookmarked = !post.isBookmarked) else post
+            }
+        }
+    }
+
+    override suspend fun toggleSupportPostLike(postId: String) {
+        var matchedSupport = false
+        _supportPosts.update { posts ->
+            posts.map { post ->
+                if (post.id == postId) {
+                    matchedSupport = true
+                    val nowLiked = !post.isLiked
+                    post.copy(
+                        isLiked = nowLiked,
+                        likesCount = (post.likesCount + if (nowLiked) 1 else -1).coerceAtLeast(0),
+                    )
+                } else {
+                    post
+                }
+            }
+        }
+        if (!matchedSupport) {
+            toggleFeedPostLike(postId)
+        }
+    }
+
+    override suspend fun addComment(postId: String, authorName: String, body: String) {
+        val trimmed = body.trim()
+        if (trimmed.isEmpty()) return
+
+        val comment = CommunityComment(
+            id = "c_${UUID.randomUUID()}",
+            authorName = authorName.ifBlank { "Anonymous" },
+            body = trimmed,
+            timeAgo = "Just now",
+        )
+        _commentsByPost.update { map ->
+            map + (postId to (map[postId].orEmpty() + comment))
+        }
+        _supportPosts.update { posts ->
+            posts.map { post ->
+                if (post.id == postId) post.copy(commentsCount = post.commentsCount + 1) else post
+            }
+        }
+        _feedPosts.update { posts ->
+            posts.map { post ->
+                if (post.id == postId) {
+                    val count = post.commentsCount.toIntOrNull()
+                    if (count != null) post.copy(commentsCount = (count + 1).toString()) else post
+                } else {
+                    post
+                }
             }
         }
     }
@@ -104,6 +164,7 @@ class InMemoryCommunityPostRepository : CommunityPostRepository {
         extraPhotoCount = (photoCount - 1).coerceAtLeast(0),
         likesCount = likesCount.filter { it.isDigit() }.toIntOrNull() ?: 0,
         commentsCount = commentsCount.filter { it.isDigit() }.toIntOrNull() ?: 0,
+        isLiked = isLiked,
     )
 
     companion object {
@@ -171,6 +232,25 @@ class InMemoryCommunityPostRepository : CommunityPostRepository {
                 hashtags = listOf("#lectorsux", "#gratefulness"),
                 likesCount = 19,
                 commentsCount = 3,
+            ),
+        )
+
+        fun seedComments(): Map<String, List<CommunityComment>> = mapOf(
+            "support_1" to listOf(
+                CommunityComment(
+                    id = "c_1",
+                    authorName = "Erika",
+                    body = "So happy to hear this — grateful for good doctors and brighter days!",
+                    timeAgo = "Just now",
+                ),
+            ),
+            "post_1" to listOf(
+                CommunityComment(
+                    id = "c_2",
+                    authorName = "ufo67",
+                    body = "Sending you calm energy today. One small step at a time.",
+                    timeAgo = "1h ago",
+                ),
             ),
         )
     }

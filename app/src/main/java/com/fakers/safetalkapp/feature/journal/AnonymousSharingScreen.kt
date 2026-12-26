@@ -73,12 +73,14 @@ fun AnonymousSharingScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     onCreateJournalClick: () -> Unit,
+    onViewHistoryClick: () -> Unit = {},
     onShareToggleClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val emotionItems = remember(context) { EmotionRepository.getAll(context) }
     val selectedIndex = JournalEmotion.entries.indexOf(uiState.selectedEmotion).coerceAtLeast(0)
+    val onBackground = MaterialTheme.colorScheme.onBackground
 
     Column(
         modifier = modifier
@@ -88,7 +90,7 @@ fun AnonymousSharingScreen(
             .navigationBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         // Top Header Bar
         Row(
@@ -101,7 +103,7 @@ fun AnonymousSharingScreen(
                     .border(
                         border = BorderStroke(
                             width = 1.dp,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                            color = onBackground.copy(alpha = 0.6f),
                         ),
                         shape = CircleShape,
                     )
@@ -112,7 +114,7 @@ fun AnonymousSharingScreen(
                 // Curved back chevron matching mockup
                 Canvas(modifier = Modifier.size(18.dp)) {
                     drawArc(
-                        color = Color(0xFF322720),
+                        color = onBackground,
                         startAngle = 115f,
                         sweepAngle = 130f,
                         useCenter = false,
@@ -129,7 +131,20 @@ fun AnonymousSharingScreen(
                 text = "Anonymous Sharing",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = onBackground,
+                modifier = Modifier.weight(1f),
+            )
+
+            Text(
+                text = "My Journals",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = SafeTalkAppTheme.semanticColors.forestGreen,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(SafeTalkAppTheme.semanticColors.green.container)
+                    .clickable { onViewHistoryClick() }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
             )
         }
 

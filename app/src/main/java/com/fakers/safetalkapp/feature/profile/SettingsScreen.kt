@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,15 +52,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fakers.safetalkapp.core.ui.theme.SafeTalkAppTheme
 
+private enum class SettingsDialog {
+    NONE,
+    PRIVACY_SAFETY,
+    PASSWORD_SECURITY,
+    HELP_SUPPORT,
+}
+
 @Composable
 fun SettingsScreen(
+    uiState: SettingsViewModel.UiState = SettingsViewModel.UiState(),
+    onNotificationsToggle: (Boolean) -> Unit = {},
+    onDarkModeToggle: (Boolean) -> Unit = {},
+    onAnonymousByDefaultToggle: (Boolean) -> Unit = {},
     onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var notificationsEnabled by remember { mutableStateOf(true) }
-    var darkModeEnabled by remember { mutableStateOf(false) }
+    var activeDialog by remember { mutableStateOf(SettingsDialog.NONE) }
 
     val semantic = SafeTalkAppTheme.semanticColors
 
@@ -127,14 +139,18 @@ fun SettingsScreen(
                     SettingsRowItem(
                         icon = Icons.Outlined.Security,
                         title = "Privacy & Safety",
-                        subtitle = "Anonymous sharing controls",
-                        onClick = {},
+                        subtitle = if (uiState.anonymousByDefault) {
+                            "Anonymous sharing enabled by default"
+                        } else {
+                            "Anonymous sharing optional"
+                        },
+                        onClick = { activeDialog = SettingsDialog.PRIVACY_SAFETY },
                     )
                     SettingsRowItem(
                         icon = Icons.Outlined.Lock,
                         title = "Password & Security",
-                        subtitle = "Account credentials",
-                        onClick = {},
+                        subtitle = uiState.accountEmail.ifBlank { "Account credentials" },
+                        onClick = { activeDialog = SettingsDialog.PASSWORD_SECURITY },
                     )
                 }
             }
@@ -195,8 +211,8 @@ fun SettingsScreen(
                             }
                         }
                         Switch(
-                            checked = notificationsEnabled,
-                            onCheckedChange = { notificationsEnabled = it },
+                            checked = uiState.notificationsEnabled,
+                            onCheckedChange = onNotificationsToggle,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary,
@@ -242,8 +258,8 @@ fun SettingsScreen(
                             }
                         }
                         Switch(
-                            checked = darkModeEnabled,
-                            onCheckedChange = { darkModeEnabled = it },
+                            checked = uiState.darkModeEnabled,
+                            onCheckedChange = onDarkModeToggle,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary,
@@ -275,7 +291,7 @@ fun SettingsScreen(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
                         title = "Help Center & FAQ",
                         subtitle = "Get support for SafeTalk",
-                        onClick = {},
+                        onClick = { activeDialog = SettingsDialog.HELP_SUPPORT },
                     )
                 }
             }
@@ -310,6 +326,95 @@ fun SettingsScreen(
                     )
                 }
             }
+        }
+    }
+
+    when (activeDialog) {
+        SettingsDialog.NONE -> Unit
+        SettingsDialog.PRIVACY_SAFETY -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = SettingsDialog.NONE },
+                title = { Text("Privacy & Safety", fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = "SafeTalk keeps your identity anonymous in support groups and journal entries.",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Anonymous by default",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Switch(
+                                checked = uiState.anonymousByDefault,
+                                onCheckedChange = onAnonymousByDefaultToggle,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = SettingsDialog.NONE }) {
+                        Text("Done")
+                    }
+                },
+            )
+        }
+        SettingsDialog.PASSWORD_SECURITY -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = SettingsDialog.NONE },
+                title = { Text("Password & Security", fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Signed-in account: ${uiState.accountEmail.ifBlank { "Local anonymous session" }}",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "Your password is stored locally using salted SHA-256 hashing in Android DataStore.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = SettingsDialog.NONE }) {
+                        Text("Close")
+                    }
+                },
+            )
+        }
+        SettingsDialog.HELP_SUPPORT -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = SettingsDialog.NONE },
+                title = { Text("Help Center & Support", fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "SafeTalk is a peer-support and mindfulness space. It does not replace professional medical care.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "Need immediate help?\n• Call or text 988 (US & Canada Suicide & Crisis Lifeline)\n• Text HOME to 741741 (Crisis Text Line)\n• Contact your local emergency services",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = SettingsDialog.NONE }) {
+                        Text("Got it")
+                    }
+                },
+            )
         }
     }
 }

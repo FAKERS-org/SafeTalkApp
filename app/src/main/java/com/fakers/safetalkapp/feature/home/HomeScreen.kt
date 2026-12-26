@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -216,7 +217,15 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                dashboardFeatures.forEach { feature ->
+                val visibleFeatures = if (uiState.searchQuery.isBlank()) {
+                    dashboardFeatures
+                } else {
+                    dashboardFeatures.filter {
+                        it.title.contains(uiState.searchQuery, ignoreCase = true)
+                    }
+                }
+
+                visibleFeatures.forEach { feature ->
                     DashboardFeatureCard(
                         item = feature,
                         onClick = { onDashboardFeatureClick(feature.id) },
@@ -252,17 +261,33 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                items(uiState.articles, key = { it.id }) { article ->
-                    HomeArticleCard(
-                        article = article,
-                        onClick = { onArticleClick(article.id) },
-                    )
+            if (uiState.articles.isEmpty()) {
+                Text(
+                    text = "No matching articles found.",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                )
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    items(uiState.articles, key = { it.id }) { article ->
+                        HomeArticleCard(
+                            article = article,
+                            onClick = { onArticleClick(article.id) },
+                        )
+                    }
                 }
             }
+
+            // Clear the floating SafeTalkBottomNavBar and system navigation bar
+            Spacer(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .height(112.dp),
+            )
         }
     }
 }

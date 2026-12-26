@@ -13,16 +13,20 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class HomeViewModel(
     sessionRepository: SessionRepository,
     articleRepository: ArticleRepository,
     notificationRepository: NotificationRepository,
+    private val dateProvider: () -> String = ::formatTodayDate,
 ) : ViewModel() {
 
     data class UiState(
         val userName: String = "Tina",
-        val dateText: String = "Fri, 18 Jan 2026",
+        val dateText: String = formatTodayDate(),
         val unreadNotificationsCount: Int = 0,
         val searchQuery: String = "",
         val articles: List<MindfulArticleItem> = emptyList(),
@@ -46,6 +50,7 @@ class HomeViewModel(
         }
         UiState(
             userName = session?.displayName?.ifBlank { "Friend" } ?: "Friend",
+            dateText = dateProvider(),
             unreadNotificationsCount = notifications.count { it.isUnread },
             searchQuery = query,
             articles = filtered.map { it.toSummaryItem() },
@@ -61,6 +66,9 @@ class HomeViewModel(
     }
 
     companion object {
+        fun formatTodayDate(): String =
+            SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date())
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 HomeViewModel(

@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.fakers.safetalkapp.SafeTalkApplication
+import com.fakers.safetalkapp.core.preferences.DataStorePreferencesRepository
+import com.fakers.safetalkapp.core.preferences.PreferencesRepository
+import com.fakers.safetalkapp.core.preferences.appPreferencesDataStore
 import com.fakers.safetalkapp.core.session.DataStoreSessionRepository
 import com.fakers.safetalkapp.core.session.SessionRepository
 import com.fakers.safetalkapp.core.session.sessionDataStore
@@ -28,6 +31,7 @@ import com.fakers.safetalkapp.feature.profile.ProfileRepository
  */
 interface AppContainer {
     val sessionRepository: SessionRepository
+    val preferencesRepository: PreferencesRepository
     val chatRepository: ChatRepository
     val communityRepository: CommunityPostRepository
     val journalRepository: JournalRepository
@@ -41,6 +45,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val sessionRepository: SessionRepository by lazy {
         DataStoreSessionRepository(appContext.sessionDataStore)
+    }
+
+    override val preferencesRepository: PreferencesRepository by lazy {
+        DataStorePreferencesRepository(appContext.appPreferencesDataStore)
     }
 
     override val chatRepository: ChatRepository by lazy {

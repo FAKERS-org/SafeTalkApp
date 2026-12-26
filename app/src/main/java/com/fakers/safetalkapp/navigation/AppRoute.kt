@@ -68,6 +68,9 @@ sealed interface AppRoute {
         data class CreateJournal(val topic: String = "") : Feature
 
         @Serializable
+        data object JournalHistory : Feature
+
+        @Serializable
         data object SupportGroupBrowse : Feature
 
         @Serializable

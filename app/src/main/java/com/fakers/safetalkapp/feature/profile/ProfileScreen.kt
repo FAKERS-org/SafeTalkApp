@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
@@ -55,6 +57,7 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit = {},
     onViewAllMomentsClick: () -> Unit = {},
     onMomentClick: (SavedMomentCollection) -> Unit = {},
+    onJournalsClick: () -> Unit = {},
     onSavedActivityClick: () -> Unit = {},
     onPrivacySafetyClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
@@ -62,14 +65,19 @@ fun ProfileScreen(
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding(),
+                .statusBarsPadding()
+                .navigationBarsPadding(),
             contentPadding = PaddingValues(
                 top = 4.dp,
-                bottom = 16.dp,
+                bottom = 112.dp,
                 start = 18.dp,
                 end = 18.dp,
             ),
@@ -146,9 +154,14 @@ fun ProfileScreen(
                 }
             }
 
-            // 6. Settings Navigation Rows ("Saved & activity", "Privacy & safety")
+            // 6. Settings Navigation Rows ("My journals", "Saved & activity", "Privacy & safety")
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ProfileMenuRow(
+                        icon = Icons.Outlined.EditNote,
+                        title = "My journals",
+                        onClick = onJournalsClick,
+                    )
                     ProfileMenuRow(
                         icon = Icons.Outlined.BookmarkBorder,
                         title = "Saved & activity",

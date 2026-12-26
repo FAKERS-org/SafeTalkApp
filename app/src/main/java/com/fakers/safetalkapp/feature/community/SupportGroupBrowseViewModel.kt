@@ -12,9 +12,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class SupportGroupBrowseViewModel(
-    communityRepository: CommunityPostRepository,
+    private val communityRepository: CommunityPostRepository,
     sessionRepository: SessionRepository,
 ) : ViewModel() {
 
@@ -55,6 +56,12 @@ class SupportGroupBrowseViewModel(
 
     fun onCategorySelected(category: String) {
         selectedCategory.value = category
+    }
+
+    fun onLikeToggle(postId: String) {
+        viewModelScope.launch {
+            communityRepository.toggleSupportPostLike(postId)
+        }
     }
 
     companion object {

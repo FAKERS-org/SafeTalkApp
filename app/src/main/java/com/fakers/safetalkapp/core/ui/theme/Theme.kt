@@ -12,9 +12,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
+    primary = Color(0xFFEBE2DC),
+    onPrimary = Color(0xFF261D18),
+    secondary = Color(0xFFADC27B),
+    onSecondary = Color(0xFF1F2712),
+    secondaryContainer = Color(0xFF2B3322),
+    onSecondaryContainer = Color(0xFFE2EDD0),
+    tertiary = Color(0xFFFF9B6E),
+    onTertiary = Color(0xFF381709),
+    tertiaryContainer = Color(0xFF3C261D),
+    onTertiaryContainer = Color(0xFFFFE1D2),
+    background = Color(0xFF181412),
+    onBackground = Color(0xFFF2ECE8),
+    surface = Color(0xFF241E1B),
+    onSurface = Color(0xFFF2ECE8),
+    onSurfaceVariant = Color(0xFFC0B3AB),
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -50,8 +62,10 @@ fun SafeTalkAppTheme(
         else -> LightColorScheme
     }
 
+    val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
+
     CompositionLocalProvider(
-        LocalSemanticColors provides LightSemanticColors,
+        LocalSemanticColors provides semanticColors,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

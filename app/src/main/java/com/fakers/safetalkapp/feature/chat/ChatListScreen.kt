@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
@@ -54,19 +56,25 @@ fun ChatListScreen(
     onSearchQueryChange: (String) -> Unit = {},
     onNewMessageClick: () -> Unit = {},
     onRequestsClick: () -> Unit = {},
+    onActiveFriendClick: (ActiveFriendItem) -> Unit = {},
     onThreadClick: (ChatThreadItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val semanticColors = SafeTalkAppTheme.semanticColors
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding(),
+                .statusBarsPadding()
+                .navigationBarsPadding(),
             contentPadding = PaddingValues(
                 top = 4.dp,
-                bottom = 16.dp,
+                bottom = 112.dp,
                 start = 18.dp,
                 end = 18.dp,
             ),
@@ -168,7 +176,10 @@ fun ChatListScreen(
                     items(uiState.activeFriends, key = { it.id }) { friend ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.width(56.dp),
+                            modifier = Modifier
+                                .width(56.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onActiveFriendClick(friend) },
                         ) {
                             Box(modifier = Modifier.size(52.dp)) {
                                 Box(

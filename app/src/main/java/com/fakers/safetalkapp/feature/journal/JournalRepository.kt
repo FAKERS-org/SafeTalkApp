@@ -20,6 +20,7 @@ data class JournalEntry(
 interface JournalRepository {
     val entries: Flow<List<JournalEntry>>
     suspend fun createEntry(topic: String, emotion: JournalEmotion, content: String): JournalEntry
+    suspend fun deleteEntry(entryId: String)
 }
 
 class InMemoryJournalRepository : JournalRepository {
@@ -41,6 +42,10 @@ class InMemoryJournalRepository : JournalRepository {
         )
         _entries.update { listOf(entry) + it }
         return entry
+    }
+
+    override suspend fun deleteEntry(entryId: String) {
+        _entries.update { list -> list.filterNot { it.id == entryId } }
     }
 
     companion object {
