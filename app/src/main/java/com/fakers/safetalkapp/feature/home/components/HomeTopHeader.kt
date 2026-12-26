@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,7 +64,8 @@ fun HomeTopHeader(
     val greetingFontSize = lerp(26f, 18f, progress).sp
     val avatarFontSize = lerp(22f, 15f, progress).sp
     val cornerRadius = lerp(32.dp, 22.dp, progress)
-    val verticalPadding = lerp(16.dp, 10.dp, progress)
+    val topPadding = lerp(4.dp, 2.dp, progress)
+    val bottomPadding = lerp(14.dp, 10.dp, progress)
 
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -74,7 +76,13 @@ fun HomeTopHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = verticalPadding),
+                .statusBarsPadding()
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = topPadding,
+                    bottom = bottomPadding,
+                ),
         ) {
             // Top Pinned Row
             Row(

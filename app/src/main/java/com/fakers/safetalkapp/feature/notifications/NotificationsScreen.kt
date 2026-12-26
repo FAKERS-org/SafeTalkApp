@@ -70,7 +70,7 @@ fun NotificationsScreen(
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentPadding = PaddingValues(
-                top = 12.dp,
+                top = 4.dp,
                 bottom = 16.dp,
                 start = 18.dp,
                 end = 18.dp,

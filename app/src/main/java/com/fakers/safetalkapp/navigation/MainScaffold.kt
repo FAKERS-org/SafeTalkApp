@@ -1,7 +1,7 @@
 package com.fakers.safetalkapp.navigation
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,9 +16,9 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
  * Shell for the main (post-login) graph.
  *
  * This is the *only* place the bottom bar is hosted. Tab destinations render
- * their content into [content] and receive a [Modifier] that already carries
- * the Scaffold's bottom inset, so screens never build their own Scaffold just
- * to clear the bar.
+ * their content into [content] edge-to-edge so each screen's top header/background
+ * extends seamlessly behind the status bar and handles its own status bar inset
+ * without double padding.
  *
  * Tab selection is derived from the back stack instead of being kept in screen
  * state, which keeps the highlight correct after process death, configuration
@@ -29,6 +29,7 @@ import com.fakers.safetalkapp.core.ui.components.SafeTalkBottomNavBar
  * The center "+" button is not a tab: it pushes [AppRoute.CreateJournal] on top
  * of the current tab, so back returns to wherever the user was.
  */
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun MainScaffold(
     navController: NavController,
@@ -47,6 +48,7 @@ fun MainScaffold(
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             SafeTalkBottomNavBar(
                 selectedTabIndex = selectedTabIndex,
@@ -66,10 +68,10 @@ fun MainScaffold(
                 },
             )
         },
-    ) { innerPadding ->
-        // Let content extend under the bottom nav bar so the pill floats above content
-        // Apply top padding for status bar; bottom is left unpadded so content goes under the pill
-        content(Modifier.padding(top = innerPadding.calculateTopPadding()))
+    ) { _ ->
+        // Let content extend edge-to-edge under both the status bar (so top headers
+        // color the status bar seamlessly) and the floating bottom nav pill.
+        content(Modifier)
     }
 }
 
